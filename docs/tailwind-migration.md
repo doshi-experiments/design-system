@@ -11,8 +11,9 @@ Input, Input Group, Native Select, Checkbox, Card, Badge and Alert; 0.12.0 adds 
 HelpPopover), Slider, Select, Dropdown Menu, Dialog and Combobox; 0.13.0 adds Table, Empty and
 `/ui/table`'s EditableTable, which completes the shadcn list. The Felt-owned components below
 were never given a release, and every app uses some, so they come first (decided 27 November):
-0.14.0 rebuilds the ones Mr. Shake, the calculator and the static sites use, and 0.15 the rest
+0.14.0 rebuilds the ones Mr. Shake, the calculator and the static sites use, and 0.15.0 the rest
 for Finance and household-tasks. Each app then moves once, fully off `/react` and `ds-*`.
+Mr. Shake, the calculator, experiments-landing and visualizations moved on 0.14.0 (28 November).
 
 Every app moves onto Tailwind CSS v4, with React components that follow shadcn's
 structure on Base UI. Felt stays exactly as it is: same tokens, same surfaces, same

@@ -82,11 +82,14 @@ try {
   for (const setting of settings) {
     const label = `${setting.theme} ${setting.width}px ${setting.density}`;
     const old = await open('old', setting), next = await open('new', setting);
-    cases = await old.evaluate(() => window.__cases);
+    // UI_ONLY=a,b runs just those cases (prefix match), for working on a few components.
+    const only = process.env.UI_ONLY?.split(',');
+    cases = (await old.evaluate(() => window.__cases)).filter(item => !only || only.some(prefix => item.id.startsWith(prefix)));
     for (const item of cases) {
       const scope = tab => tab.locator(`[data-case="${item.id}"]`);
-      // A selector starting with @ is a popup part, found in the whole page and measured open.
-      const find = (tab, selector) => selector.startsWith('@') ? tab.locator(selector.slice(1)) : scope(tab).locator(selector);
+      // A selector starting with @ is a popup part, found in the whole page and measured open. Only
+      // visible matches count: Base UI can keep a closed popup mounted, hidden.
+      const find = (tab, selector) => selector.startsWith('@') ? tab.locator(`${selector.slice(1)} >> visible=true`) : scope(tab).locator(selector);
       const inline = Object.entries(item.parts).filter(([, [selector]]) => !selector.startsWith('@'));
       const popup = Object.entries(item.parts).filter(([, [selector]]) => selector.startsWith('@'));
       const states = [...(inline.length ? item.target ? ['rest', 'hover', 'focus'] : ['rest'] : []), ...(item.open ? ['open'] : [])];
@@ -158,12 +161,75 @@ try {
     if (!await next.getByText('No matches.').isVisible()) failures.push(`${label} combobox: no empty message`);
     await next.keyboard.press('Escape'); await combo.blur();
     checks += 4;
+    // Pickers: choose a time from the list; move a day with the arrow keys and take it with Enter;
+    // clear the date; and the calendar never lands on a day before min.
+    const month = await next.evaluate(() => window.__month);
+    const read = id => next.locator(`#${id}`).textContent();
+    await next.getByRole('combobox', {name: 'Picked time'}).click();
+    await next.getByRole('option', {name: '10:00 AM'}).click();
+    if (await read('picked-time') !== '10:00') failures.push(`${label} time field: choosing 10:00 AM gave ${await read('picked-time')}`);
+    await next.getByRole('combobox', {name: 'Picked time'}).click();
+    await next.getByRole('option', {name: 'No time'}).click();
+    if (await read('picked-time') !== '') failures.push(`${label} time field: No time gave ${await read('picked-time')}`);
+    const dateTrigger = next.locator('[data-slot=date-trigger]').filter({hasText: /\d{4}/}).last();
+    await dateTrigger.click();
+    await next.locator(`[data-slot=calendar-day][data-date="${month}12"]`).waitFor();
+    await next.keyboard.press('ArrowRight'); await next.keyboard.press('Enter');
+    if (await read('picked-date') !== `${month}13`) failures.push(`${label} date field: ArrowRight, Enter gave ${await read('picked-date')}`);
+    await dateTrigger.click();
+    await next.keyboard.press('ArrowUp'); await next.keyboard.press('ArrowUp'); await next.keyboard.press('ArrowUp');
+    const focused = await next.evaluate(() => document.activeElement?.dataset.date);
+    if (focused !== `${month}03`) failures.push(`${label} date field: three weeks up from the 13th focused ${focused}, not min`);
+    await next.getByRole('button', {name: 'Clear'}).click();
+    if (await read('picked-date') !== '') failures.push(`${label} date field: Clear gave ${await read('picked-date')}`);
+    checks += 5;
+    // Toasts, on a page of their own: every part of one toast per tone, then the stack's pixels.
+    const toastTabs = [];
+    for (const set of ['old', 'new']) {
+      const tab = await context.newPage();
+      tab.on('pageerror', error => failures.push(`${set} toasts: ${error}`));
+      await tab.setViewportSize({width: setting.width, height: 1000});
+      await tab.goto(`${origin}/?set=${set}&theme=${setting.theme}&density=${setting.density}&toast=1`);
+      await tab.locator(set === 'old' ? '.ds-toast' : '[data-slot=toast]').nth(3).waitFor();
+      await tab.evaluate(() => document.fonts.ready); await tab.waitForTimeout(400);
+      toastTabs.push(tab);
+    }
+    const toastParts = await toastTabs[0].evaluate(() => window.__toastParts);
+    for (const [part, selectors] of Object.entries(toastParts)) {
+      const [a, b] = await Promise.all(toastTabs.map(async (tab, index) => {
+        const element = tab.locator(selectors[index]).first();
+        if (!await element.count()) {failures.push(`${label} toast: ${index ? 'new' : 'old'} has no ${part} (${selectors[index]})`); return null;}
+        return element.evaluate(measure, properties);
+      }));
+      if (!a || !b) continue;
+      // .ds-button is inline-block and /ui's Button an inline-flex that centres; for text they draw alike.
+      const ignored = part === 'action' ? ['display', 'gap', 'align-items', 'justify-content'] : [];
+      const differences = Object.keys(a).filter(key => a[key] !== b[key] && !ignored.includes(key)).map(key => `${key}: ${a[key]} → ${b[key]}`);
+      if (differences.length) failures.push(`${label} toast ${part}\n    ${differences.join('\n    ')}`);
+      checks++;
+    }
+    {
+      const [a, b] = await Promise.all(toastTabs.map((tab, index) => tab.locator(toastParts.viewport[index]).screenshot({animations: 'disabled'})));
+      const pixels = await compare(toastTabs[1], a, b);
+      if (!pixels.size && pixels.changed && pixels.changed <= pixels.total / 1000 && pixels.max <= 48) noise.push(`${label} toasts: ${pixels.changed} px, up to ${pixels.max}`);
+      else if (pixels.size || pixels.changed) failures.push(`${label} toasts: pixels differ ${JSON.stringify(pixels)}`);
+      checks++;
+    }
+    // The action closes its toast and the close button closes another.
+    const stack = toastTabs[1].locator('[data-slot=toast]');
+    await toastTabs[1].locator('[data-slot=toast-action]').click();
+    await toastTabs[1].locator('[data-slot=toast][data-tone=error]').waitFor({state: 'detached'}).catch(() => failures.push(`${label} toast: Retry did not close its toast`));
+    await toastTabs[1].locator('[data-slot=toast][data-tone=success] [data-slot=toast-close]').click();
+    await toastTabs[1].locator('[data-slot=toast][data-tone=success]').waitFor({state: 'detached'}).catch(() => failures.push(`${label} toast: Dismiss did not close its toast`));
+    if (await stack.count() !== 2) failures.push(`${label} toast: ${await stack.count()} toasts left, not 2`);
+    checks += 3;
+    await Promise.all(toastTabs.map(tab => tab.close()));
     await old.screenshot({path: join(shots, `${setting.theme}-${setting.width}-${setting.density}-old.png`), fullPage: true});
     await next.screenshot({path: join(shots, `${setting.theme}-${setting.width}-${setting.density}-new.png`), fullPage: true});
     await old.close(); await next.close();
   }
   assert.deepEqual(failures, [], `\n${failures.join('\n')}`); checks++;
-  console.log(JSON.stringify({checks, status: 'passed', noise, coverage: `${cases.length} cases: /ui against /react by computed style of every named part (rest, plus hover and focus for controls) and by pixel, in light and dark, at 390 and 1440px, at comfortable and game density`, screenshots: 'test-results/ui-parity'}));
+  console.log(JSON.stringify({checks, status: 'passed', noise, coverage: `${cases.length} cases and the toast stack: /ui against /react by computed style of every named part (rest, plus hover and focus for controls) and by pixel, in light and dark, at 390 and 1440px, at comfortable and game density`, screenshots: 'test-results/ui-parity'}));
 } finally {
   await browser?.close(); await new Promise(resolve => server.close(resolve)); await rm(out, {recursive: true, force: true});
 }

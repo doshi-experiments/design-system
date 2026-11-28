@@ -578,7 +578,7 @@ import { Select as SelectPrimitive } from "@base-ui/react/select";
 import { cva as cva7 } from "class-variance-authority";
 
 // src/ui/icons.jsx
-import { jsx as jsx13 } from "react/jsx-runtime";
+import { jsx as jsx13, jsxs as jsxs3 } from "react/jsx-runtime";
 var stroke = { fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" };
 function ChevronIcon(props) {
   return /* @__PURE__ */ jsx13("svg", { viewBox: "0 0 16 16", width: "14", height: "14", "aria-hidden": "true", ...props, children: /* @__PURE__ */ jsx13("path", { d: "M3.5 6l4.5 4.5L12.5 6", ...stroke }) });
@@ -586,6 +586,22 @@ function ChevronIcon(props) {
 function CheckIcon(props) {
   return /* @__PURE__ */ jsx13("svg", { viewBox: "0 0 16 16", width: "14", height: "14", "aria-hidden": "true", ...props, children: /* @__PURE__ */ jsx13("path", { d: "M3 8.5l3.2 3L13 4.5", ...stroke, strokeWidth: 2.2 }) });
 }
+function CalendarIcon(props) {
+  return /* @__PURE__ */ jsxs3("svg", { viewBox: "0 0 16 16", width: "15", height: "15", "aria-hidden": "true", ...props, children: [
+    /* @__PURE__ */ jsx13("rect", { x: "2", y: "3.5", width: "12", height: "10.5", rx: "2.5", ...stroke, strokeWidth: 1.6 }),
+    /* @__PURE__ */ jsx13("path", { d: "M2.5 7h11M5.5 2v3M10.5 2v3", ...stroke, strokeWidth: 1.6 })
+  ] });
+}
+function PreviousIcon(props) {
+  return /* @__PURE__ */ jsx13("svg", { viewBox: "0 0 16 16", width: "14", height: "14", "aria-hidden": "true", ...props, children: /* @__PURE__ */ jsx13("path", { d: "M10 3.5 5.5 8l4.5 4.5", ...stroke }) });
+}
+function NextIcon(props) {
+  return /* @__PURE__ */ jsx13("svg", { viewBox: "0 0 16 16", width: "14", height: "14", "aria-hidden": "true", ...props, children: /* @__PURE__ */ jsx13("path", { d: "M6 3.5 10.5 8 6 12.5", ...stroke }) });
+}
+function CloseIcon(props) {
+  return /* @__PURE__ */ jsx13("svg", { viewBox: "0 0 16 16", width: "14", height: "14", "aria-hidden": "true", ...props, children: /* @__PURE__ */ jsx13("path", { d: "M4 4l8 8M12 4l-8 8", ...stroke }) });
+}
+var smallIconButtonClasses = "relative box-border inline-grid place-items-center flex-none size-8 p-0 border-0 rounded-[50%] bg-transparent text-ink cursor-pointer not-disabled:hover:bg-selection focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-focus disabled:cursor-not-allowed disabled:text-ink-disabled after:absolute after:left-1/2 after:top-1/2 after:size-target after:-translate-1/2 after:rounded-[50%]";
 
 // src/ui/menu-classes.js
 var menuClasses = {
@@ -596,7 +612,7 @@ var menuClasses = {
 };
 
 // src/ui/select.jsx
-import { jsx as jsx14, jsxs as jsxs3 } from "react/jsx-runtime";
+import { jsx as jsx14, jsxs as jsxs4 } from "react/jsx-runtime";
 function Select(props) {
   return /* @__PURE__ */ jsx14(SelectPrimitive.Root, { "data-slot": "select", ...props });
 }
@@ -630,7 +646,7 @@ var selectTriggerVariants = cva7(
   }
 );
 function SelectTrigger({ className, variant, size, children, ...props }) {
-  return /* @__PURE__ */ jsxs3(SelectPrimitive.Trigger, { "data-slot": "select-trigger", className: cn(selectTriggerVariants({ variant, size }), className), ...props, children: [
+  return /* @__PURE__ */ jsxs4(SelectPrimitive.Trigger, { "data-slot": "select-trigger", className: cn(selectTriggerVariants({ variant, size }), className), ...props, children: [
     children,
     /* @__PURE__ */ jsx14(ChevronIcon, { className: "flex-none text-ink-secondary" })
   ] });
@@ -647,7 +663,7 @@ function SelectContent({ className, children, align = "start", sideOffset = 6, .
   ) }) });
 }
 function SelectItem({ className, children, ...props }) {
-  return /* @__PURE__ */ jsxs3(
+  return /* @__PURE__ */ jsxs4(
     SelectPrimitive.Item,
     {
       "data-slot": "select-item",
@@ -666,12 +682,12 @@ function SelectSeparator({ className, ...props }) {
 
 // src/ui/dropdown-menu.jsx
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
-import { jsx as jsx15, jsxs as jsxs4 } from "react/jsx-runtime";
+import { jsx as jsx15, jsxs as jsxs5 } from "react/jsx-runtime";
 function DropdownMenu(props) {
   return /* @__PURE__ */ jsx15(MenuPrimitive.Root, { "data-slot": "dropdown-menu", ...props });
 }
 function DropdownMenuTrigger({ className, variant, size, loading = false, disabled = false, children, ...props }) {
-  return /* @__PURE__ */ jsxs4(
+  return /* @__PURE__ */ jsxs5(
     MenuPrimitive.Trigger,
     {
       "data-slot": "dropdown-menu-trigger",
@@ -705,7 +721,7 @@ function DropdownMenuSeparator({ className, ...props }) {
 // src/ui/dialog.jsx
 import * as React4 from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
-import { jsx as jsx16, jsxs as jsxs5 } from "react/jsx-runtime";
+import { jsx as jsx16, jsxs as jsxs6 } from "react/jsx-runtime";
 function Dialog({ dismissible = true, onOpenChange, ...props }) {
   return /* @__PURE__ */ jsx16(
     DialogPrimitive.Root,
@@ -731,7 +747,7 @@ function DialogClose({ className, ...props }) {
 }
 function DialogContent({ className, children, initialFocus, finalFocus, ...props }) {
   const [origin] = React4.useState(() => typeof document === "undefined" ? null : { current: document.activeElement });
-  return /* @__PURE__ */ jsxs5(DialogPrimitive.Portal, { children: [
+  return /* @__PURE__ */ jsxs6(DialogPrimitive.Portal, { children: [
     /* @__PURE__ */ jsx16(DialogPrimitive.Backdrop, { "data-slot": "dialog-overlay", className: "fixed inset-0 z-200 bg-[rgba(38,38,36,.5)]" }),
     /* @__PURE__ */ jsx16(DialogPrimitive.Viewport, { "data-slot": "dialog-viewport", className: "fixed inset-0 z-201 grid place-items-center overflow-auto overscroll-contain box-border p-5 max-[380.98px]:p-3", children: /* @__PURE__ */ jsx16(
       DialogPrimitive.Popup,
@@ -881,16 +897,16 @@ var siteHeaderClasses = {
 };
 
 // src/ui/site-header.jsx
-import { jsx as jsx20, jsxs as jsxs6 } from "react/jsx-runtime";
+import { jsx as jsx20, jsxs as jsxs7 } from "react/jsx-runtime";
 function AppearanceControl({ value = "system", onValueChange, className, withTitle = true }) {
   const labelId = React5.useId();
-  return /* @__PURE__ */ jsxs6("label", { "data-slot": "appearance", className: cn(siteHeaderClasses.appearance, withTitle ? siteHeaderClasses.appearanceWithTitle : siteHeaderClasses.appearanceWithoutTitle, className), children: [
+  return /* @__PURE__ */ jsxs7("label", { "data-slot": "appearance", className: cn(siteHeaderClasses.appearance, withTitle ? siteHeaderClasses.appearanceWithTitle : siteHeaderClasses.appearanceWithoutTitle, className), children: [
     /* @__PURE__ */ jsx20("span", { id: labelId, className: siteHeaderClasses.appearanceLabel, children: "Appearance" }),
     /* @__PURE__ */ jsx20("select", { className: siteHeaderClasses.appearanceSelect, "aria-labelledby": labelId, value, onChange: (event) => onValueChange?.(event.target.value), children: appearanceOptions.map(([option, label]) => /* @__PURE__ */ jsx20("option", { value: option, children: label }, option)) })
   ] });
 }
 function SiteHeader({ project = "portfolio", appearance = "system", onAppearanceChange, showProjectTitle = true, className }) {
-  return /* @__PURE__ */ jsxs6("header", { "data-slot": "site-header", className: cn(siteHeaderClasses.header, showProjectTitle ? siteHeaderClasses.withTitle : siteHeaderClasses.withoutTitle, className), children: [
+  return /* @__PURE__ */ jsxs7("header", { "data-slot": "site-header", className: cn(siteHeaderClasses.header, showProjectTitle ? siteHeaderClasses.withTitle : siteHeaderClasses.withoutTitle, className), children: [
     /* @__PURE__ */ jsx20("nav", { className: siteHeaderClasses.navigation, "aria-label": "Global navigation", children: Object.entries(siteLinks).map(([name, link]) => /* @__PURE__ */ jsx20(
       "a",
       {
@@ -935,11 +951,11 @@ function DisclosureContent({ className, ...props }) {
 
 // src/ui/number-stepper.jsx
 import * as React6 from "react";
-import { jsx as jsx22, jsxs as jsxs7 } from "react/jsx-runtime";
+import { jsx as jsx22, jsxs as jsxs8 } from "react/jsx-runtime";
 function NumberStepper({ label, value, min = 0, max = Infinity, step = 1, onValueChange, suffix, decreaseLabel, increaseLabel, className }) {
   const id = React6.useId();
   const key = "w-target min-w-target min-h-target p-2 text-[1.5rem]";
-  return /* @__PURE__ */ jsxs7("div", { "data-slot": "number-stepper", role: "group", "aria-label": label, className: cn("flex items-center gap-2 shrink-0", className), children: [
+  return /* @__PURE__ */ jsxs8("div", { "data-slot": "number-stepper", role: "group", "aria-label": label, className: cn("flex items-center gap-2 shrink-0", className), children: [
     /* @__PURE__ */ jsx22(
       Button,
       {
@@ -952,7 +968,7 @@ function NumberStepper({ label, value, min = 0, max = Infinity, step = 1, onValu
         children: "\u2212"
       }
     ),
-    /* @__PURE__ */ jsxs7(
+    /* @__PURE__ */ jsxs8(
       "span",
       {
         id,
@@ -1016,16 +1032,16 @@ function SegmentedControl({ options, value, onValueChange, label, size, classNam
 }
 
 // src/ui/metric.jsx
-import { jsx as jsx24, jsxs as jsxs8 } from "react/jsx-runtime";
+import { jsx as jsx24, jsxs as jsxs9 } from "react/jsx-runtime";
 function Metric({ label, value, note, help, tone, className }) {
-  return /* @__PURE__ */ jsxs8(
+  return /* @__PURE__ */ jsxs9(
     "div",
     {
       "data-slot": "metric",
       style: tone ? { "--ds-metric-accent": tone } : void 0,
       className: cn("min-w-0 border-0 border-t-[1.5px] border-dashed border-stitch rounded-none px-0 pt-4 pb-1 bg-transparent", className),
       children: [
-        /* @__PURE__ */ jsxs8("div", { "data-slot": "metric-label", className: "flex gap-2 items-center justify-between min-h-8 font-sans font-semibold text-[.8125rem] leading-[1.4] text-ink-secondary *:data-[slot=help-trigger]:bg-transparent *:data-[slot=help-trigger]:shadow-none *:data-[slot=help-trigger]:-m-2", children: [
+        /* @__PURE__ */ jsxs9("div", { "data-slot": "metric-label", className: "flex gap-2 items-center justify-between min-h-8 font-sans font-semibold text-[.8125rem] leading-[1.4] text-ink-secondary *:data-[slot=help-trigger]:bg-transparent *:data-[slot=help-trigger]:shadow-none *:data-[slot=help-trigger]:-m-2", children: [
           /* @__PURE__ */ jsx24("span", { children: label }),
           help
         ] }),
@@ -1036,8 +1052,8 @@ function Metric({ label, value, note, help, tone, className }) {
   );
 }
 function DataRow({ label, value, help, tone, strong = false, className }) {
-  return /* @__PURE__ */ jsxs8("div", { "data-slot": "data-row", className: cn("flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3 border-b-[1.5px] border-dashed border-stitch font-sans font-normal text-caption leading-[1.5]", strong && "font-semibold", className), children: [
-    /* @__PURE__ */ jsxs8("div", { "data-slot": "data-label", className: "flex items-center gap-1.5 text-ink-secondary min-w-0 flex-1 *:data-[slot=help-trigger]:bg-transparent *:data-[slot=help-trigger]:shadow-none *:data-[slot=help-trigger]:-my-2.5", children: [
+  return /* @__PURE__ */ jsxs9("div", { "data-slot": "data-row", className: cn("flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3 border-b-[1.5px] border-dashed border-stitch font-sans font-normal text-caption leading-[1.5]", strong && "font-semibold", className), children: [
+    /* @__PURE__ */ jsxs9("div", { "data-slot": "data-label", className: "flex items-center gap-1.5 text-ink-secondary min-w-0 flex-1 *:data-[slot=help-trigger]:bg-transparent *:data-[slot=help-trigger]:shadow-none *:data-[slot=help-trigger]:-my-2.5", children: [
       /* @__PURE__ */ jsx24("span", { children: label }),
       help
     ] }),
@@ -1046,10 +1062,10 @@ function DataRow({ label, value, help, tone, strong = false, className }) {
 }
 
 // src/ui/page-header.jsx
-import { jsx as jsx25, jsxs as jsxs9 } from "react/jsx-runtime";
+import { jsx as jsx25, jsxs as jsxs10 } from "react/jsx-runtime";
 function PageHeader({ eyebrow, title, description, actions, className }) {
-  return /* @__PURE__ */ jsxs9("header", { "data-slot": "page-header", className: cn("flex flex-wrap items-center justify-between gap-6 pt-8 pb-10", className), children: [
-    /* @__PURE__ */ jsxs9("div", { className: "min-w-0 max-w-[850px]", children: [
+  return /* @__PURE__ */ jsxs10("header", { "data-slot": "page-header", className: cn("flex flex-wrap items-center justify-between gap-6 pt-8 pb-10", className), children: [
+    /* @__PURE__ */ jsxs10("div", { className: "min-w-0 max-w-[850px]", children: [
       eyebrow && /* @__PURE__ */ jsx25("p", { "data-slot": "page-eyebrow", className: "m-0 action-link font-sans font-semibold text-caption leading-[1.55] tracking-normal normal-case", children: eyebrow }),
       /* @__PURE__ */ jsx25("h1", { "data-slot": "page-title", className: "mt-2 mb-4 text-ink font-sans font-medium text-display leading-[1.05] tracking-[-.04em] text-balance", children: title }),
       description && /* @__PURE__ */ jsx25("p", { "data-slot": "page-description", className: "m-0 max-w-measure text-ink-secondary font-sans font-normal text-body leading-[1.55]", children: description })
@@ -1060,7 +1076,7 @@ function PageHeader({ eyebrow, title, description, actions, className }) {
 
 // src/ui/numeric-field.jsx
 import * as React7 from "react";
-import { jsx as jsx26, jsxs as jsxs10 } from "react/jsx-runtime";
+import { jsx as jsx26, jsxs as jsxs11 } from "react/jsx-runtime";
 function NumericField({
   label,
   value,
@@ -1086,13 +1102,13 @@ function NumericField({
   const outside = String(value).trim() !== "" && (!Number.isFinite(numeric) || min !== void 0 && numeric < min || max !== void 0 && numeric > max);
   const message = outside ? `Enter a number${min !== void 0 ? ` from ${min}` : ""}${max !== void 0 ? ` up to ${max}` : ""}.` : changed ? "Numbers only \u2014 other characters were ignored." : hint;
   const bound = (number) => Math.min(max ?? Infinity, Math.max(min ?? -Infinity, number));
-  return /* @__PURE__ */ jsxs10(Field, { "data-compact": compact || void 0, className, children: [
-    /* @__PURE__ */ jsxs10(FieldHeading, { className: compact ? "absolute size-px overflow-hidden [clip-path:inset(50%)] m-0" : void 0, children: [
+  return /* @__PURE__ */ jsxs11(Field, { "data-compact": compact || void 0, className, children: [
+    /* @__PURE__ */ jsxs11(FieldHeading, { className: compact ? "absolute size-px overflow-hidden [clip-path:inset(50%)] m-0" : void 0, children: [
       /* @__PURE__ */ jsx26(FieldLabel, { variant: "heading", htmlFor: id, children: label }),
       help,
       badge
     ] }),
-    /* @__PURE__ */ jsxs10(InputGroup, { children: [
+    /* @__PURE__ */ jsxs11(InputGroup, { children: [
       prefix && /* @__PURE__ */ jsx26(InputGroupAddon, { children: prefix }),
       /* @__PURE__ */ jsx26(
         InputGroupInput,
@@ -1130,7 +1146,7 @@ function RangeField({ label, value, onValueChange, min = 0, max = 100, step = 1,
   const id = React7.useId();
   const numeric = parse(value);
   const bounded = Math.min(max, Math.max(min, Number.isFinite(numeric) ? numeric : min));
-  return /* @__PURE__ */ jsxs10("div", { "data-slot": "range-field", className: cn("grid grid-cols-[minmax(0,1fr)_minmax(100px,140px)] gap-x-5 gap-y-1 items-center py-2 min-w-0", className), children: [
+  return /* @__PURE__ */ jsxs11("div", { "data-slot": "range-field", className: cn("grid grid-cols-[minmax(0,1fr)_minmax(100px,140px)] gap-x-5 gap-y-1 items-center py-2 min-w-0", className), children: [
     /* @__PURE__ */ jsx26("div", { id, className: "font-sans font-semibold text-caption leading-[1.5] text-ink-secondary", children: label }),
     /* @__PURE__ */ jsx26(
       Slider,
@@ -1164,11 +1180,445 @@ function RangeField({ label, value, onValueChange, min = 0, max = 100, step = 1,
     )
   ] });
 }
+
+// src/ui/app-shell.jsx
+import { jsx as jsx27, jsxs as jsxs12 } from "react/jsx-runtime";
+function AppShell({ brand, navigation = [], children, footer, actions, navigationLabel = "Main navigation", mainId = "main-content", className }) {
+  return /* @__PURE__ */ jsxs12(
+    "div",
+    {
+      "data-slot": "app-shell",
+      className: cn(
+        "box-border grid grid-cols-[232px_minmax(0,1fr)] min-h-dvh text-ink bg-page font-sans font-normal text-body leading-[1.55] max-[800.98px]:grid-cols-[minmax(0,1fr)]",
+        className
+      ),
+      children: [
+        /* @__PURE__ */ jsx27(
+          "a",
+          {
+            "data-slot": "app-skip-link",
+            href: `#${mainId}`,
+            onClick: (event) => {
+              event.preventDefault();
+              document.getElementById(mainId)?.focus();
+            },
+            className: "fixed left-4 -top-[100px] z-300 py-3 px-5 bg-overlay action-link rounded-pill shadow-overlay focus:top-4 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-focus",
+            children: "Skip to content"
+          }
+        ),
+        /* @__PURE__ */ jsxs12(
+          "aside",
+          {
+            "data-slot": "app-sidebar",
+            className: "box-border flex flex-col gap-8 sticky top-0 h-dvh py-8 px-5 overflow-auto border-r-[1.5px] border-dashed border-stitch bg-page max-[800.98px]:static max-[800.98px]:h-auto max-[800.98px]:p-5 max-[800.98px]:gap-5 max-[800.98px]:border-r-0 max-[800.98px]:border-b-[1.5px] max-[800.98px]:overflow-visible",
+            children: [
+              /* @__PURE__ */ jsx27(
+                "div",
+                {
+                  "data-slot": "app-brand",
+                  className: "text-ink font-sans font-semibold text-card leading-[1.25] tracking-[-.015em] wrap-anywhere [&_a]:text-inherit [&_a]:no-underline [&_a:focus-visible]:outline-3 [&_a:focus-visible]:outline-offset-3 [&_a:focus-visible]:outline-focus [&_small]:block [&_small]:mt-2 [&_small]:text-ink-secondary [&_small]:font-normal [&_small]:text-[.8125rem] [&_small]:leading-[1.5] [&_small]:tracking-normal",
+                  children: brand
+                }
+              ),
+              /* @__PURE__ */ jsx27("nav", { "aria-label": navigationLabel, "data-slot": "app-navigation", className: "flex flex-col gap-2 max-[800.98px]:grid max-[800.98px]:grid-cols-[repeat(2,minmax(0,1fr))]", children: navigation.map((item) => {
+                const Item = item.href ? "a" : "button";
+                return /* @__PURE__ */ jsxs12(
+                  Item,
+                  {
+                    "data-slot": "app-nav-item",
+                    href: item.href,
+                    type: item.href ? void 0 : "button",
+                    "aria-current": item.active ? "page" : void 0,
+                    onClick: item.onClick,
+                    disabled: item.href ? void 0 : item.disabled,
+                    className: "box-border flex items-center gap-3 min-h-target py-2.5 px-4 border border-transparent rounded-pill text-ink-secondary bg-transparent text-left no-underline font-semibold text-[.9375rem] leading-[1.4] cursor-pointer hover:bg-selection hover:text-ink aria-[current=page]:bg-raised aria-[current=page]:text-ink aria-[current=page]:shadow-raised focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-focus max-[800.98px]:px-3",
+                    children: [
+                      item.icon && /* @__PURE__ */ jsx27("span", { "aria-hidden": "true", children: item.icon }),
+                      item.label
+                    ]
+                  },
+                  item.id
+                );
+              }) }),
+              (actions || footer) && /* @__PURE__ */ jsxs12("div", { "data-slot": "app-sidebar-bottom", className: "mt-auto grid gap-6 max-[800.98px]:mt-0 max-[800.98px]:gap-3", children: [
+                actions && /* @__PURE__ */ jsx27("div", { "data-slot": "app-actions", className: "max-[800.98px]:[&_[data-slot=segmented-control]]:gap-1.5", children: actions }),
+                footer && /* @__PURE__ */ jsx27("div", { "data-slot": "app-footer", className: "text-ink-secondary text-[.8125rem] wrap-anywhere", children: footer })
+              ] })
+            ]
+          }
+        ),
+        /* @__PURE__ */ jsx27("main", { id: mainId, "data-slot": "app-main", tabIndex: -1, className: "box-border w-full max-w-[1600px] pt-4 px-[clamp(20px,4vw,64px)] pb-16 min-w-0 mx-auto focus:[outline:none] max-[800.98px]:pt-0 max-[800.98px]:px-5 max-[800.98px]:pb-10", children })
+      ]
+    }
+  );
+}
+
+// src/ui/workflow-steps.jsx
+import { jsx as jsx28, jsxs as jsxs13 } from "react/jsx-runtime";
+function WorkflowSteps({ steps, value, onValueChange, label = "Progress", className }) {
+  const current = steps.findIndex((step) => step.id === value);
+  const Step = onValueChange ? "button" : "div";
+  return /* @__PURE__ */ jsx28("nav", { "data-slot": "workflow-steps", "aria-label": label, className: cn("mb-7 font-sans", className), children: /* @__PURE__ */ jsx28("ol", { className: "flex flex-wrap gap-3 list-none m-0 p-0", children: steps.map((step, index) => {
+    const isCurrent = step.id === value, isComplete = index < current;
+    return /* @__PURE__ */ jsx28("li", { className: "flex-1 min-w-[140px] max-[380.98px]:min-w-full", "data-current": isCurrent || void 0, "data-complete": isComplete || void 0, children: /* @__PURE__ */ jsxs13(
+      Step,
+      {
+        "data-slot": "workflow-step",
+        ...onValueChange ? { type: "button", disabled: step.disabled, onClick: () => onValueChange(step.id) } : {},
+        "aria-current": isCurrent ? "step" : void 0,
+        className: cn(
+          "box-border flex items-center gap-3 w-full min-h-target py-3 px-3.5 border border-transparent rounded-control bg-raised shadow-raised text-ink-secondary font-semibold text-[.875rem] leading-[1.4] text-left focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-focus",
+          onValueChange && "cursor-pointer disabled:cursor-not-allowed disabled:text-ink-disabled",
+          isCurrent && "border-link text-ink"
+        ),
+        children: [
+          /* @__PURE__ */ jsx28(
+            "span",
+            {
+              "data-slot": "workflow-number",
+              "aria-hidden": "true",
+              className: cn(
+                "grid place-items-center shrink-0 size-7 rounded-[50%] border-0 tabular-nums",
+                isCurrent ? "signal shadow-[inset_0_1px_0_rgba(255,255,255,.25)]" : isComplete ? "tone-success shadow-none" : "bg-inset shadow-pressed"
+              ),
+              children: index + 1
+            }
+          ),
+          /* @__PURE__ */ jsxs13("span", { "data-slot": "workflow-label", children: [
+            /* @__PURE__ */ jsx28("span", { children: step.label }),
+            step.description && /* @__PURE__ */ jsx28("small", { className: "block mt-[3px] font-normal", children: step.description })
+          ] })
+        ]
+      }
+    ) }, step.id);
+  }) }) });
+}
+
+// src/ui/file-upload.jsx
+import * as React8 from "react";
+import { jsx as jsx29, jsxs as jsxs14 } from "react/jsx-runtime";
+function FileUpload({ label = "Choose files", onFilesChange, accept, multiple = false, hint, disabled = false, error, className, id: providedId, onChange, ...props }) {
+  const generatedId = React8.useId();
+  const id = providedId || generatedId;
+  const described = [props["aria-describedby"], (hint || error) && `${id}-description`].filter(Boolean).join(" ") || void 0;
+  return /* @__PURE__ */ jsxs14(
+    "div",
+    {
+      "data-slot": "file-upload",
+      "data-disabled": disabled || void 0,
+      className: cn(
+        "box-border p-6 border-[1.5px] border-dashed border-line rounded-container bg-inset shadow-pressed data-disabled:opacity-70 max-[380.98px]:p-4",
+        className
+      ),
+      children: [
+        /* @__PURE__ */ jsx29(FieldLabel, { htmlFor: id, children: label }),
+        /* @__PURE__ */ jsx29(
+          "input",
+          {
+            ...props,
+            id,
+            type: "file",
+            accept,
+            multiple,
+            disabled,
+            "aria-invalid": !!error || void 0,
+            "aria-describedby": described,
+            onChange: (event) => {
+              onFilesChange?.(Array.from(event.target.files || []));
+              onChange?.(event);
+            },
+            className: "box-border w-full min-w-0 max-w-full min-h-11 text-ink font-normal text-[.875rem] leading-[1.5] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-focus file:min-h-11 file:py-2 file:px-4 file:mr-3 file:border-0 file:rounded-pill file:bg-raised file:shadow-raised file:text-ink file:font-semibold file:text-[.875rem] file:leading-[1.5] file:cursor-pointer"
+          }
+        ),
+        error ? /* @__PURE__ */ jsx29(FieldError, { id: `${id}-description`, children: error }) : hint && /* @__PURE__ */ jsx29(FieldDescription, { id: `${id}-description`, children: hint })
+      ]
+    }
+  );
+}
+
+// src/ui/date-field.jsx
+import * as React9 from "react";
+import { Popover as PopoverPrimitive2 } from "@base-ui/react/popover";
+
+// src/ui/picker-field.jsx
+import { jsx as jsx30, jsxs as jsxs15 } from "react/jsx-runtime";
+var inlineTriggerClasses = "w-auto min-w-[var(--ds-picker-min-width,128px)]";
+function PickerField({ label, id, hint, layout = "stacked", className, children }) {
+  return /* @__PURE__ */ jsxs15("div", { "data-slot": "field", "data-layout": layout, className: cn("relative min-w-0 font-sans", layout === "inline" && "flex items-center gap-2.5", className), children: [
+    /* @__PURE__ */ jsx30(
+      "span",
+      {
+        id: `${id}-label`,
+        "data-slot": "field-label",
+        className: cn(
+          layout === "hidden" ? "sr-only" : "block m-0 mb-1.5 text-ink-secondary font-semibold text-caption normal-nums",
+          layout === "inline" && "m-0 whitespace-nowrap"
+        ),
+        children: label
+      }
+    ),
+    children,
+    hint && /* @__PURE__ */ jsx30("p", { id: `${id}-hint`, "data-slot": "field-description", className: "mt-[5px] text-[.75rem] leading-[1.5] text-ink-secondary", children: hint })
+  ] });
+}
+
+// src/ui/date-field.jsx
+import { jsx as jsx31, jsxs as jsxs16 } from "react/jsx-runtime";
+var pad2 = (number) => String(number).padStart(2, "0");
+var isoOf = (date) => `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+var dateOf = (iso) => /* @__PURE__ */ new Date(`${iso}T12:00:00`);
+var addDays = (iso, days) => {
+  const date = dateOf(iso);
+  date.setDate(date.getDate() + days);
+  return isoOf(date);
+};
+var addMonths = (iso, months) => {
+  const date = dateOf(iso), day = date.getDate();
+  date.setDate(1);
+  date.setMonth(date.getMonth() + months);
+  date.setDate(Math.min(day, new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate()));
+  return isoOf(date);
+};
+var todayIso = () => isoOf(/* @__PURE__ */ new Date());
+var weekdayIndex = (iso) => (dateOf(iso).getDay() + 6) % 7;
+var WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+var formatDate = (iso) => {
+  const date = dateOf(iso);
+  return `${date.toLocaleDateString("en", { weekday: "short" })} ${date.getDate()} ${date.toLocaleDateString("en", { month: "short" })} ${date.getFullYear()}`;
+};
+var dayClasses = "relative isolate grid place-items-center size-target p-0 border-0 rounded-[12px] bg-transparent text-ink font-sans font-medium text-[.875rem] leading-none tabular-nums cursor-pointer before:absolute before:inset-y-[3px] before:inset-x-[2px] before:-z-1 before:rounded-[10px] not-disabled:not-data-selected:hover:before:bg-selection data-outside:not-data-selected:not-disabled:text-ink-secondary data-today:not-data-selected:before:shadow-[inset_0_0_0_1.5px_var(--color-ink-secondary)] data-selected:text-[var(--ds-action-text)] data-selected:font-bold data-selected:before:signal disabled:text-ink-disabled disabled:cursor-not-allowed focus-visible:outline-3 focus-visible:-outline-offset-1 focus-visible:outline-focus";
+function Calendar({ value, min, max, format, onPick }) {
+  const today = todayIso();
+  const clamp = (iso) => min && iso < min ? min : max && iso > max ? max : iso;
+  const [focus, setFocus] = React9.useState(() => clamp(value || today));
+  const grid = React9.useRef(null);
+  const first = dateOf(focus.slice(0, 8) + "01");
+  const cells = Array.from({ length: 42 }, (_, index) => addDays(isoOf(first), index - weekdayIndex(isoOf(first))));
+  React9.useEffect(() => {
+    grid.current?.querySelector(`[data-date="${focus}"]`)?.focus();
+  }, [focus]);
+  const go = (next) => setFocus(clamp(next));
+  const onKeyDown = (event) => {
+    const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[event.key];
+    if (step) go(addDays(focus, step));
+    else if (event.key === "PageUp") go(addMonths(focus, -1));
+    else if (event.key === "PageDown") go(addMonths(focus, 1));
+    else if (event.key === "Home") go(addDays(focus, -weekdayIndex(focus)));
+    else if (event.key === "End") go(addDays(focus, 6 - weekdayIndex(focus)));
+    else return;
+    event.preventDefault();
+  };
+  return /* @__PURE__ */ jsxs16("div", { "data-slot": "calendar", children: [
+    /* @__PURE__ */ jsxs16("div", { "data-slot": "calendar-head", className: "flex items-center justify-between gap-2 mb-1", children: [
+      /* @__PURE__ */ jsx31("button", { type: "button", "aria-label": "Previous month", className: smallIconButtonClasses, onClick: () => go(addMonths(focus, -1)), children: /* @__PURE__ */ jsx31(PreviousIcon, {}) }),
+      /* @__PURE__ */ jsx31("span", { "data-slot": "calendar-title", "aria-live": "polite", className: "font-semibold", children: first.toLocaleDateString(void 0, { month: "long", year: "numeric" }) }),
+      /* @__PURE__ */ jsx31("button", { type: "button", "aria-label": "Next month", className: smallIconButtonClasses, onClick: () => go(addMonths(focus, 1)), children: /* @__PURE__ */ jsx31(NextIcon, {}) })
+    ] }),
+    /* @__PURE__ */ jsxs16("table", { ref: grid, role: "grid", "data-slot": "calendar-grid", className: "border-collapse", onKeyDown, children: [
+      /* @__PURE__ */ jsx31("thead", { children: /* @__PURE__ */ jsx31("tr", { children: WEEKDAYS.map((day) => /* @__PURE__ */ jsx31("th", { scope: "col", abbr: day, className: "py-1 px-0 text-[.75rem] font-semibold text-ink-secondary text-center", children: day.slice(0, 2) }, day)) }) }),
+      /* @__PURE__ */ jsx31("tbody", { children: Array.from({ length: 6 }, (_, week) => /* @__PURE__ */ jsx31("tr", { children: cells.slice(week * 7, week * 7 + 7).map((iso) => /* @__PURE__ */ jsx31("td", { role: "gridcell", "aria-selected": iso === value, className: "p-0", children: /* @__PURE__ */ jsx31(
+        "button",
+        {
+          type: "button",
+          "data-slot": "calendar-day",
+          "data-date": iso,
+          tabIndex: iso === focus ? 0 : -1,
+          disabled: min && iso < min || max && iso > max || void 0,
+          "data-outside": dateOf(iso).getMonth() !== first.getMonth() || void 0,
+          "data-today": iso === today || void 0,
+          "data-selected": iso === value || void 0,
+          "aria-label": format(iso),
+          "aria-current": iso === today ? "date" : void 0,
+          onClick: () => onPick(iso),
+          className: dayClasses,
+          children: dateOf(iso).getDate()
+        }
+      ) }, iso)) }, week)) })
+    ] })
+  ] });
+}
+function DateField({
+  label,
+  value,
+  onValueChange,
+  hint,
+  min,
+  max,
+  placeholder = "No date",
+  clearable = true,
+  layout = "stacked",
+  size,
+  format = formatDate,
+  todayLabel = "Today",
+  clearLabel = "Clear",
+  className,
+  triggerClassName
+}) {
+  const id = React9.useId();
+  const [open, setOpen] = React9.useState(false);
+  const pick = (iso) => {
+    onValueChange?.(iso);
+    setOpen(false);
+  };
+  const today = todayIso();
+  const showToday = (!min || today >= min) && (!max || today <= max);
+  const showClear = clearable && value;
+  return /* @__PURE__ */ jsx31(PickerField, { label, id, hint, layout, className, children: /* @__PURE__ */ jsxs16(PopoverPrimitive2.Root, { open, onOpenChange: setOpen, children: [
+    /* @__PURE__ */ jsxs16(
+      PopoverPrimitive2.Trigger,
+      {
+        "data-slot": "date-trigger",
+        "aria-labelledby": `${id}-label ${id}-value`,
+        "aria-describedby": hint ? `${id}-hint` : void 0,
+        className: cn(selectTriggerVariants({ variant: "field", size }), layout === "inline" && inlineTriggerClasses, triggerClassName),
+        children: [
+          /* @__PURE__ */ jsx31("span", { id: `${id}-value`, "data-slot": "date-value", "data-empty": !value || void 0, className: "min-w-0 overflow-hidden text-ellipsis whitespace-nowrap data-empty:text-ink-secondary", children: value ? format(value) : placeholder }),
+          /* @__PURE__ */ jsx31(CalendarIcon, { className: "flex-none text-ink-secondary" })
+        ]
+      }
+    ),
+    /* @__PURE__ */ jsx31(PopoverPrimitive2.Portal, { children: /* @__PURE__ */ jsx31(PopoverPrimitive2.Positioner, { className: "z-210", sideOffset: 6, align: "start", children: /* @__PURE__ */ jsxs16(
+      PopoverPrimitive2.Popup,
+      {
+        "data-slot": "date-content",
+        "aria-label": typeof label === "string" ? `Choose ${label.toLowerCase()}` : void 0,
+        className: cn(menuClasses.popup, "min-w-[180px] p-2.5"),
+        children: [
+          /* @__PURE__ */ jsx31(Calendar, { value, min, max, format, onPick: pick }),
+          (showToday || showClear) && /* @__PURE__ */ jsxs16("div", { "data-slot": "calendar-foot", className: "flex justify-between gap-2 mt-1.5 pt-1.5 stitch-rule", children: [
+            showToday && /* @__PURE__ */ jsx31(Button, { type: "button", variant: "ghost", size: "small", onClick: () => pick(today), children: todayLabel }),
+            showClear && /* @__PURE__ */ jsx31(Button, { type: "button", variant: "ghost", size: "small", onClick: () => pick(""), children: clearLabel })
+          ] })
+        ]
+      }
+    ) }) })
+  ] }) });
+}
+
+// src/ui/time-field.jsx
+import * as React10 from "react";
+import { jsx as jsx32, jsxs as jsxs17 } from "react/jsx-runtime";
+var pad22 = (number) => String(number).padStart(2, "0");
+var clockTime = (hhmm) => {
+  const [hour, minute] = hhmm.split(":").map(Number);
+  return `${(hour + 11) % 12 + 1}:${pad22(minute)} ${hour < 12 ? "AM" : "PM"}`;
+};
+function TimeField({
+  label,
+  value,
+  onValueChange,
+  step = 30,
+  allowEmpty = true,
+  emptyLabel = "No time",
+  format = clockTime,
+  hint,
+  disabled,
+  layout = "stacked",
+  variant,
+  size,
+  className,
+  triggerClassName
+}) {
+  const id = React10.useId();
+  const items = React10.useMemo(() => {
+    const slots = Array.from({ length: Math.ceil(1440 / step) }, (_, index) => `${pad22(Math.floor(index * step / 60))}:${pad22(index * step % 60)}`);
+    if (value && !slots.includes(value)) {
+      slots.push(value);
+      slots.sort();
+    }
+    return [...allowEmpty ? [{ value: "", label: emptyLabel }] : [], ...slots.map((slot) => ({ value: slot, label: format(slot) }))];
+  }, [step, value, allowEmpty, emptyLabel, format]);
+  return /* @__PURE__ */ jsx32(PickerField, { label, id, hint, layout, className, children: /* @__PURE__ */ jsxs17(Select, { value: value || "", onValueChange: (next, details) => {
+    if (next == null && details?.reason === "none") return;
+    onValueChange?.(next ?? "");
+  }, disabled, children: [
+    /* @__PURE__ */ jsx32(
+      SelectTrigger,
+      {
+        variant,
+        size,
+        "aria-labelledby": `${id}-label`,
+        "aria-describedby": hint ? `${id}-hint` : void 0,
+        className: cn(layout === "inline" && inlineTriggerClasses, triggerClassName),
+        children: /* @__PURE__ */ jsx32(SelectValue, { children: (current) => items.find((item) => item.value === current)?.label ?? "" })
+      }
+    ),
+    /* @__PURE__ */ jsx32(SelectContent, { children: items.map((item) => /* @__PURE__ */ jsx32(SelectItem, { value: item.value, children: item.label }, item.value)) })
+  ] }) });
+}
+
+// src/ui/toast.jsx
+import { Toast } from "@base-ui/react/toast";
+import { jsx as jsx33, jsxs as jsxs18 } from "react/jsx-runtime";
+var toastManager = Toast.createToastManager();
+var toastCount = 0;
+var toast = (title, description, { tone = "success", timeout, action } = {}) => {
+  const id = `ui-toast-${++toastCount}`;
+  return toastManager.add({
+    id,
+    title,
+    description,
+    timeout: timeout ?? (action ? 8e3 : 4e3),
+    type: tone,
+    priority: tone === "error" ? "high" : "low",
+    actionProps: action && { children: action.label, onClick: (event) => {
+      toastManager.close(id);
+      action.onAction?.(event);
+    } }
+  });
+};
+toast.close = (id) => toastManager.close(id);
+var iconColour = { success: "text-[var(--ds-success-text)]", info: "text-[var(--ds-info-icon)]", warning: "text-[var(--ds-warning-icon)]", error: "text-[var(--ds-error-text)]" };
+function ToneIcon({ tone }) {
+  const className = cn("flex-none mt-2", iconColour[tone]);
+  if (tone === "success") return /* @__PURE__ */ jsx33(CheckIcon, { "data-slot": "toast-icon", className });
+  const info = tone === "info";
+  return /* @__PURE__ */ jsxs18("svg", { "data-slot": "toast-icon", viewBox: "0 0 16 16", width: "16", height: "16", "aria-hidden": "true", className, children: [
+    /* @__PURE__ */ jsx33("circle", { cx: "8", cy: "8", r: "6.25", fill: "none", stroke: "currentColor", strokeWidth: "1.5", strokeLinecap: "round", strokeLinejoin: "round" }),
+    /* @__PURE__ */ jsx33("path", { d: info ? "M8 7.4v3.8" : "M8 4.8v3.8", fill: "none", stroke: "currentColor", strokeWidth: "1.6", strokeLinecap: "round", strokeLinejoin: "round" }),
+    /* @__PURE__ */ jsx33("circle", { cx: "8", cy: info ? 4.9 : 11.2, r: "0.95", fill: "currentColor" })
+  ] });
+}
+function ToastList() {
+  const { toasts } = Toast.useToastManager();
+  return toasts.map((item) => {
+    const tone = item.type || "success", error = tone === "error";
+    return /* @__PURE__ */ jsxs18(
+      Toast.Root,
+      {
+        toast: item,
+        "data-slot": "toast",
+        "data-tone": tone,
+        className: cn(
+          "flex items-start gap-2.5 py-2.5 pr-1.5 pl-3.5 rounded-control shadow-overlay font-sans font-normal text-body leading-[1.4] transition-[opacity,translate] duration-fast ease-felt data-starting-style:opacity-0 data-starting-style:translate-y-3 data-ending-style:opacity-0 data-ending-style:translate-y-3 data-limited:hidden motion-reduce:transition-opacity motion-reduce:ease-linear motion-reduce:data-starting-style:translate-none motion-reduce:data-ending-style:translate-none",
+          error ? "tone-error" : "bg-overlay text-ink"
+        ),
+        children: [
+          /* @__PURE__ */ jsx33(ToneIcon, { tone }),
+          /* @__PURE__ */ jsxs18("div", { "data-slot": "toast-text", className: "flex-1 min-w-0 pt-[5px]", children: [
+            /* @__PURE__ */ jsx33(Toast.Title, { "data-slot": "toast-title", className: "m-0 font-semibold text-[.9375rem] leading-[1.4] tracking-normal wrap-anywhere" }),
+            item.description && /* @__PURE__ */ jsx33(Toast.Description, { "data-slot": "toast-description", className: cn("mt-0.5 mb-0 text-[.875rem]", error ? "text-[var(--ds-error-text)]" : "text-ink-secondary") })
+          ] }),
+          item.actionProps && /* @__PURE__ */ jsx33(Toast.Action, { "data-slot": "toast-action", className: cn(buttonVariants({ size: "small" }), "flex-none self-center ml-1") }),
+          /* @__PURE__ */ jsx33(Toast.Close, { "data-slot": "toast-close", "aria-label": "Dismiss", className: cn(smallIconButtonClasses, error ? "text-[var(--ds-error-text)]" : "text-ink-secondary hover:text-ink"), children: /* @__PURE__ */ jsx33(CloseIcon, {}) })
+        ]
+      },
+      item.id
+    );
+  });
+}
+function ToastProvider({ children, limit = 3 }) {
+  return /* @__PURE__ */ jsxs18(Toast.Provider, { toastManager, limit, children: [
+    children,
+    /* @__PURE__ */ jsx33(Toast.Portal, { children: /* @__PURE__ */ jsx33(Toast.Viewport, { "data-slot": "toast-viewport", className: "fixed z-180 right-6 bottom-6 flex flex-col gap-2 w-[min(380px,calc(100vw-32px))] outline-none max-[700.98px]:left-4 max-[700.98px]:right-4 max-[700.98px]:bottom-4 max-[700.98px]:w-auto", children: /* @__PURE__ */ jsx33(ToastList, {}) }) })
+  ] });
+}
 export {
   Alert,
   AlertAction,
   AlertDescription,
   AlertTitle,
+  AppShell,
   AppearanceControl,
   Badge,
   Button,
@@ -1187,6 +1637,7 @@ export {
   ComboboxItem,
   ComboboxList,
   DataRow,
+  DateField,
   Dialog,
   DialogBody,
   DialogClose,
@@ -1217,6 +1668,7 @@ export {
   FieldLabel,
   FieldLegend,
   FieldSet,
+  FileUpload,
   HelpPopover,
   Input,
   InputGroup,
@@ -1256,12 +1708,17 @@ export {
   TableHead,
   TableHeader,
   TableRow,
+  TimeField,
+  ToastProvider,
   Toggle,
+  WorkflowSteps,
   alertVariants,
   badgeVariants,
   buttonVariants,
   cardVariants,
   cn,
+  formatDate,
   selectTriggerVariants,
+  toast,
   toggleVariants
 };
