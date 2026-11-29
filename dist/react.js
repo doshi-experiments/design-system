@@ -263,7 +263,9 @@ export function Select({label, value, onValueChange, options = [], groups = [], 
   const item = option => h(BaseSelect.Item, {key:String(option.value), value:String(option.value), disabled:option.disabled, className:'ds-option'},
     h(BaseSelect.ItemText, null, option.label), h(BaseSelect.ItemIndicator, {className:'ds-option-check'}, checkIcon()));
   return h(PickerField, {label, id, hint, layout, className},
-    h(BaseSelect.Root, {value:String(value ?? ''), onValueChange:next => onValueChange?.(next), disabled},
+    // A selected item unmounting (TimeField's off-grid slot) makes Base UI change to null with reason
+    // "none"; that is never a person's choice, so it is ignored.
+    h(BaseSelect.Root, {value:String(value ?? ''), onValueChange:(next, details) => {if (next == null && details?.reason === 'none') return; onValueChange?.(next);}, disabled},
       h(BaseSelect.Trigger, {className:`ds-picker ${triggerClassName}`, 'data-variant':variant, 'data-size':size,
         'aria-labelledby':`${id}-label`, 'aria-describedby':hint ? `${id}-hint` : undefined},
         h(BaseSelect.Value, {className:'ds-picker-value'}, current => labelOf(current)), chevronIcon('ds-picker-icon')),

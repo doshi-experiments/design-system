@@ -166,6 +166,13 @@ const newSelect = ({variant, size, label = 'Frequency', hidden = false} = {}) =>
     </New.Select>
   </New.Field>
 }
+// 0.15 fixtures. The date field shows this month, so today's outline is in view for both sets.
+const steps = [{id: 'upload', label: 'Upload', description: 'Choose files'}, {id: 'review', label: 'Review', description: 'Check each row'},
+  {id: 'save', label: 'Save'}]
+const month = (() => {const now = new Date(); return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-`})()
+const shell = Set => ({brand: <a href="#brand">Ledger<small>Imports and review</small></a>, mainId: `main-${Set === Old ? 'old' : 'new'}`,
+  navigation: [{id: 'import', label: 'Import', href: '#import', active: true}, {id: 'review', label: 'Review', href: '#review'}, {id: 'rules', label: 'Rules', onClick: plain}],
+  actions: <Set.Button size="small">Sync</Set.Button>, footer: 'Version 2', children: <p>Main column.</p>})
 const menuItems = [{label: 'Tomorrow', onSelect: plain}, 'separator', {label: 'Next week', onSelect: plain}, {label: 'Never', disabled: true}]
 cases.push(
   // .ds-button is inline-block and /ui's Button an inline-flex that centres; for text they draw alike.
@@ -275,6 +282,48 @@ cases.push(
       input: ['input', 'input'], affix: ['.ds-input-affix', '[data-slot=input-group-addon]'], hint: ['.ds-field-hint', '[data-slot=field-description]']},
     old: <Old.NumericField label="Purchase price" value="650000" prefix="$" hint="Before closing costs." onValueChange={plain} />,
     new: <New.NumericField label="Purchase price" value="650000" prefix="$" hint="Before closing costs." onValueChange={plain} />},
+  // 0.15: the rest of Felt's own components.
+  ...[['workflow', plain], ['workflow-static', undefined]].map(([id, onValueChange]) => ({id, target: 'upcoming',
+    parts: {root: ['.ds-workflow', '[data-slot=workflow-steps]'], list: ['ol', 'ol'], item: ['li', 'li'],
+      current: ['[data-current] .ds-workflow-step', '[data-current] [data-slot=workflow-step]'], complete: ['[data-complete] .ds-workflow-step', '[data-complete] [data-slot=workflow-step]'],
+      upcoming: ['li:last-child .ds-workflow-step', 'li:last-child [data-slot=workflow-step]'],
+      currentNumber: ['[data-current] .ds-workflow-number', '[data-current] [data-slot=workflow-number]'], completeNumber: ['[data-complete] .ds-workflow-number', '[data-complete] [data-slot=workflow-number]'],
+      number: ['li:last-child .ds-workflow-number', 'li:last-child [data-slot=workflow-number]'], description: ['small', 'small']},
+    old: <Old.WorkflowSteps steps={steps} value="review" onValueChange={onValueChange} />, new: <New.WorkflowSteps steps={steps} value="review" onValueChange={onValueChange} />})),
+  {id: 'file-upload', target: 'input', parts: {root: ['.ds-file-upload', '[data-slot=file-upload]'], label: ['label', 'label'], input: ['input', 'input'], hint: ['.ds-field-hint', '[data-slot=field-description]']},
+    old: <Old.FileUpload label="Statement files" accept=".csv" multiple hint="CSV exports from your bank." />,
+    new: <New.FileUpload label="Statement files" accept=".csv" multiple hint="CSV exports from your bank." />},
+  {id: 'file-upload-error', parts: {root: ['.ds-file-upload', '[data-slot=file-upload]'], input: ['input', 'input'], hint: ['.ds-field-hint', '[data-slot=field-error]']},
+    old: <Old.FileUpload label="Statement files" error="That file is not a CSV." />, new: <New.FileUpload label="Statement files" error="That file is not a CSV." />},
+  {id: 'file-upload-disabled', parts: {root: ['.ds-file-upload', '[data-slot=file-upload]'], input: ['input', 'input']},
+    old: <Old.FileUpload label="Statement files" disabled />, new: <New.FileUpload label="Statement files" disabled />},
+  {id: 'time-field', target: 'trigger', open: ['.ds-picker', '[data-slot=select-trigger]'],
+    parts: {field: ['.ds-picker-field', '[data-slot=field]'], label: ['.ds-field-label', '[data-slot=field-label]'], trigger: ['.ds-picker', '[data-slot=select-trigger]'],
+      value: ['.ds-picker-value', '[data-slot=select-value]'], hint: ['.ds-field-hint', '[data-slot=field-description]'], popup: ['@.ds-select-popup', '@[data-slot=select-content]'],
+      option: ['@.ds-option:not([data-selected])', '@[data-slot=select-item]:not([data-selected])'], selected: ['@.ds-option[data-selected]', '@[data-slot=select-item][data-selected]']},
+    old: <Old.TimeField label="Reminder" value="09:30" step={60} onValueChange={plain} hint="On the day it is due." />,
+    new: <New.TimeField label="Reminder" value="09:30" step={60} onValueChange={plain} hint="On the day it is due." />},
+  {id: 'time-field-inline', target: 'trigger', parts: {field: ['.ds-picker-field', '[data-slot=field]'], label: ['.ds-field-label', '[data-slot=field-label]'], trigger: ['.ds-picker', '[data-slot=select-trigger]']},
+    old: <Old.TimeField label="At" layout="inline" size="small" value="" onValueChange={plain} />, new: <New.TimeField label="At" layout="inline" size="small" value="" onValueChange={plain} />},
+  {id: 'date-field', target: 'trigger', open: ['.ds-picker', '[data-slot=date-trigger]'], ignore: {footButton: ['display', 'gap', 'align-items', 'justify-content']},
+    parts: {field: ['.ds-picker-field', '[data-slot=field]'], label: ['.ds-field-label', '[data-slot=field-label]'], trigger: ['.ds-picker', '[data-slot=date-trigger]'],
+      value: ['.ds-picker-value', '[data-slot=date-value]'], icon: ['.ds-picker-icon', '[data-slot=date-trigger] svg'],
+      popup: ['@.ds-date-popup', '@[data-slot=date-content]'], head: ['@.ds-calendar-head', '@[data-slot=calendar-head]'], title: ['@.ds-calendar-title', '@[data-slot=calendar-title]'],
+      previous: ['@.ds-calendar-head button:first-child', '@[data-slot=calendar-head] button:first-child'], weekday: ['@.ds-calendar-grid th', '@[data-slot=calendar-grid] th'],
+      day: [`@.ds-day[data-date="${month}20"]`, `@[data-slot=calendar-day][data-date="${month}20"]`], selected: ['@.ds-day[data-selected]', '@[data-slot=calendar-day][data-selected]'],
+      outside: ['@.ds-day[data-outside]:not(:disabled)', '@[data-slot=calendar-day][data-outside]:not(:disabled)'], disabled: [`@.ds-day[data-date="${month}02"]`, `@[data-slot=calendar-day][data-date="${month}02"]`],
+      foot: ['@.ds-calendar-foot', '@[data-slot=calendar-foot]'], footButton: ['@.ds-calendar-foot button', '@[data-slot=calendar-foot] button']},
+    old: <Old.DateField label="Due date" value={`${month}12`} min={`${month}03`} onValueChange={plain} hint="Leave empty for no date." />,
+    new: <New.DateField label="Due date" value={`${month}12`} min={`${month}03`} onValueChange={plain} hint="Leave empty for no date." />},
+  {id: 'date-field-empty', target: 'trigger', parts: {trigger: ['.ds-picker', '[data-slot=date-trigger]'], value: ['.ds-picker-value', '[data-slot=date-value]']},
+    old: <Old.DateField label="Due date" value="" onValueChange={plain} />, new: <New.DateField label="Due date" value="" onValueChange={plain} />},
+  {id: 'app-shell', target: 'item',
+    parts: {shell: ['.ds-app-shell', '[data-slot=app-shell]'], sidebar: ['.ds-app-sidebar', '[data-slot=app-sidebar]'], brand: ['.ds-app-brand', '[data-slot=app-brand]'],
+      brandLink: ['.ds-app-brand a', '[data-slot=app-brand] a'], brandNote: ['.ds-app-brand small', '[data-slot=app-brand] small'], nav: ['nav', 'nav'],
+      active: ['[aria-current=page]', '[aria-current=page]'], item: ['nav > :not([aria-current])', 'nav > :not([aria-current])'],
+      bottom: ['.ds-app-sidebar-bottom', '[data-slot=app-sidebar-bottom]'], footer: ['.ds-app-footer', '[data-slot=app-footer]'], main: ['main', 'main'],
+      skip: ['.ds-skip-link', '[data-slot=app-skip-link]']},
+    old: <Old.AppShell {...shell(Old)} />, new: <New.AppShell {...shell(New)} />},
   {id: 'range-field', target: 'thumb', parts: {root: ['.ds-range-field', '[data-slot=range-field]'], label: ['.ds-range-label', '[data-slot=range-field] > div:first-child'],
       thumb: ['.ds-slider-thumb', '[data-slot=slider-thumb]'], range: ['.ds-slider-indicator', '[data-slot=slider-range]'], field: ['.ds-field', '[data-slot=field]'], wrap: ['.ds-input-wrap', '[data-slot=input-group]'],
       heading: ['.ds-field-heading', '[data-slot=field-heading]']},
@@ -310,7 +359,45 @@ function ComboboxCase() {
   </New.Field>
 }
 
+// Toasts sit fixed in a corner, so they get a page of their own (?toast=1) that check-ui.mjs
+// compares after the cases: one toast of each tone, the error one with an action.
+function ToastCase({Set}) {
+  // A child's effect runs before the provider's, which subscribes to the manager, so wait a tick.
+  React.useEffect(() => {setTimeout(() => {
+    Set.toast('Saved', 'Two items moved to Food.', {timeout: 0})
+    Set.toast('Syncing', undefined, {tone: 'info', timeout: 0})
+    Set.toast('Check the dates', 'One row is in the future.', {tone: 'warning', timeout: 0})
+    Set.toast('Import failed', 'The file is not a CSV.', {tone: 'error', timeout: 0, action: {label: 'Retry', onAction: plain}})
+  })}, [])
+  return null
+}
+const toastParts = {viewport: ['.ds-toast-viewport', '[data-slot=toast-viewport]'], text: ['.ds-toast-text', '[data-slot=toast-text]'],
+  action: ['.ds-toast-action', '[data-slot=toast-action]'],
+  ...Object.fromEntries(['success', 'info', 'warning', 'error'].flatMap(tone => [
+    [tone, [`.ds-toast[data-tone=${tone}]`, `[data-slot=toast][data-tone=${tone}]`]],
+    [`${tone}Icon`, [`.ds-toast[data-tone=${tone}] .ds-toast-icon`, `[data-slot=toast][data-tone=${tone}] [data-slot=toast-icon]`]],
+    [`${tone}Title`, [`.ds-toast[data-tone=${tone}] .ds-toast-title`, `[data-slot=toast][data-tone=${tone}] [data-slot=toast-title]`]],
+    [`${tone}Close`, [`.ds-toast[data-tone=${tone}] .ds-toast-close`, `[data-slot=toast][data-tone=${tone}] [data-slot=toast-close]`]],
+    ...(tone === 'info' ? [] : [[`${tone}Description`, [`.ds-toast[data-tone=${tone}] .ds-toast-description`, `[data-slot=toast][data-tone=${tone}] [data-slot=toast-description]`]]]),
+  ]))}
+
+// The pickers' behaviour, on the new page only: check-ui.mjs picks a time and a date and reads
+// the values back from here.
+function PickerCase() {
+  const [time, setTime] = React.useState('09:30')
+  const [date, setDate] = React.useState(`${month}12`)
+  return <div className="grid gap-4">
+    <New.TimeField label="Picked time" value={time} step={60} onValueChange={setTime} />
+    <New.DateField label="Picked date" value={date} min={`${month}03`} onValueChange={setDate} />
+    <p id="picked-time" hidden>{time}</p><p id="picked-date" hidden>{date}</p>
+  </div>
+}
+
 function Parity({set}) {
+  if (new URLSearchParams(location.search).has('toast')) {
+    const Set = set === 'new' ? New : Old
+    return <Set.ToastProvider limit={4}><ToastCase Set={Set} /></Set.ToastProvider>
+  }
   return (
     <main className="parity">
       {cases.map(item => (
@@ -321,10 +408,13 @@ function Parity({set}) {
       ))}
       {/* Last, so it shifts no compared case on the new page. */}
       {set === 'new' && <section className="parity-case"><h2>combobox</h2><ComboboxCase /></section>}
+      {set === 'new' && <section className="parity-case"><h2>pickers</h2><PickerCase /></section>}
     </main>
   )
 }
 
 const set = new URLSearchParams(location.search).get('set') === 'new' ? 'new' : 'old'
+window.__toastParts = toastParts
+window.__month = month
 window.__cases = cases.map(({id, parts, target, open, ignore, pixels}) => ({id, parts, target, open, ignore, pixels}))
 createRoot(document.getElementById('root')).render(<Parity set={set} />)
