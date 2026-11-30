@@ -5,15 +5,15 @@ import {mkdir,writeFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 const workspace=process.env.DESIGN_WORKSPACE || fileURLToPath(new URL('../../',import.meta.url)).replace(/\/$/,'');
 const sites=[
- ['portfolio','portfolio-landing',''],
+ ['portfolio','portfolio-landing','dist'],
  ['experiments','experiments-landing','dist'],
  ['visualizations','visualizations','dist'],
  ['calculator','rent-vs-buy-calculator','dist'],
  ['game','mr-shake','dist'],
 ];
 const servers=sites.map(([,repo,dir],i)=>spawn('python3',['-m','http.server',String(4210+i),'--bind','127.0.0.1','--directory',`${workspace}/design-system-rollout/${repo}/${dir}`],{stdio:'ignore'}));
-// The portfolio's home and case studies are hand-built and carry no shared header; the
-// version timeline is the portfolio page that loads the design system.
+// The portfolio's home and case studies carry their own header and an Appearance choice in
+// the footer; the version timeline is the portfolio page with the shared site header.
 const targets=sites.map(([name],i)=>[name,`http://127.0.0.1:${4210+i}/${name==='portfolio'?'versions/':''}`]);
 targets.push(['finance',process.env.FINANCE_PREVIEW_URL || 'http://127.0.0.1:8513/']);
 const output=`${workspace}/design-system-rollout/identity-review`;
