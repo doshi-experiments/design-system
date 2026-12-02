@@ -5,8 +5,9 @@
     {
       "id": "portfolio-landing",
       "directory": "portfolio-landing",
-      "snapshot": "design-system",
-      "validation": "Preview the static site and run the shared browser checks."
+      "validation": "npm ci && npm run build; run the shared browser checks against dist/.",
+      "packageDirectory": ".",
+      "tarballDirectory": "."
     },
     {
       "id": "experiments-landing",
