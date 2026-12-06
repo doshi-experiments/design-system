@@ -148,8 +148,9 @@ var toggleVariants = cva2(
       },
       size: {
         default: "",
-        // The ::after keeps the full target as the hit area.
-        small: "min-h-control-compact px-2.5 py-1 text-[.8125rem] after:absolute after:inset-x-0 after:top-1/2 after:h-[max(100%,var(--ds-control-target))] after:-translate-y-1/2"
+        // The ::after keeps the full target as the hit area. The line height is restated because
+        // cn() drops the base leading once a font size follows it.
+        small: "min-h-control-compact px-2.5 py-1 text-[.8125rem] leading-[1.25] after:absolute after:inset-x-0 after:top-1/2 after:h-[max(100%,var(--ds-control-target))] after:-translate-y-1/2"
       }
     },
     defaultVariants: {
@@ -332,7 +333,7 @@ var fieldVariants = cva6("min-w-0 font-sans", {
   variants: {
     orientation: {
       vertical: "relative",
-      choice: "*:data-[slot=field-description]:ml-8 *:data-[slot=field-description]:mt-0 *:data-[slot=field-error]:ml-8 *:data-[slot=field-error]:mt-0"
+      choice: "*:data-[slot=field-description]:ml-8 *:data-[slot=field-description]:my-0 *:data-[slot=field-error]:ml-8 *:data-[slot=field-error]:my-0"
     }
   },
   defaultVariants: {
@@ -859,7 +860,7 @@ function Empty({ className, ...props }) {
   return /* @__PURE__ */ jsx19("div", { "data-slot": "empty", className: cn("px-5 py-8 text-left text-ink font-sans", className), ...props });
 }
 function EmptyTitle({ className, ...props }) {
-  return /* @__PURE__ */ jsx19("h2", { "data-slot": "empty-title", className: cn("m-0 mb-3 text-[1.25rem]", className), ...props });
+  return /* @__PURE__ */ jsx19("h2", { "data-slot": "empty-title", className: cn("m-0 mb-3 text-[1.25rem] font-bold", className), ...props });
 }
 function EmptyDescription({ className, ...props }) {
   return /* @__PURE__ */ jsx19("p", { "data-slot": "empty-description", className: cn("max-w-measure m-0 mb-5 text-ink-secondary leading-[1.6]", className), ...props });
@@ -1496,31 +1497,61 @@ function DateField({
 }
 
 // src/ui/time-field.jsx
+import * as React11 from "react";
+
+// src/ui/select-field.jsx
 import * as React10 from "react";
 import { jsx as jsx32, jsxs as jsxs17 } from "react/jsx-runtime";
+var optionOf = (option) => Array.isArray(option) ? { value: option[0], label: option[1] } : option;
+var groupOf = (group) => Array.isArray(group) ? { label: group[0], options: group[1].map(optionOf) } : { ...group, options: group.options.map(optionOf) };
+function SelectField({ label, value, onValueChange, options = [], groups = [], hint, disabled, layout = "stacked", variant, size, className, triggerClassName }) {
+  const id = React10.useId();
+  const flat = options.map(optionOf), sets = groups.map(groupOf);
+  const all = [...flat, ...sets.flatMap((group) => group.options)];
+  const labelOf = (current) => all.find((option) => String(option.value) === String(current))?.label ?? "";
+  const item = (option) => /* @__PURE__ */ jsx32(SelectItem, { value: String(option.value), disabled: option.disabled, children: option.label }, String(option.value));
+  return /* @__PURE__ */ jsx32(PickerField, { label, id, hint, layout, className, children: /* @__PURE__ */ jsxs17(
+    Select,
+    {
+      value: String(value ?? ""),
+      disabled,
+      onValueChange: (next, details) => {
+        if (next == null && details?.reason === "none") return;
+        onValueChange?.(next ?? "");
+      },
+      children: [
+        /* @__PURE__ */ jsx32(
+          SelectTrigger,
+          {
+            variant,
+            size,
+            "aria-labelledby": `${id}-label`,
+            "aria-describedby": hint ? `${id}-hint` : void 0,
+            className: cn(layout === "inline" && inlineTriggerClasses, triggerClassName),
+            children: /* @__PURE__ */ jsx32(SelectValue, { children: labelOf })
+          }
+        ),
+        /* @__PURE__ */ jsxs17(SelectContent, { children: [
+          flat.map(item),
+          sets.map((group) => /* @__PURE__ */ jsxs17(SelectGroup, { children: [
+            /* @__PURE__ */ jsx32(SelectLabel, { children: group.label }),
+            group.options.map(item)
+          ] }, group.label))
+        ] })
+      ]
+    }
+  ) });
+}
+
+// src/ui/time-field.jsx
+import { jsx as jsx33 } from "react/jsx-runtime";
 var pad22 = (number) => String(number).padStart(2, "0");
 var clockTime = (hhmm) => {
   const [hour, minute] = hhmm.split(":").map(Number);
   return `${(hour + 11) % 12 + 1}:${pad22(minute)} ${hour < 12 ? "AM" : "PM"}`;
 };
-function TimeField({
-  label,
-  value,
-  onValueChange,
-  step = 30,
-  allowEmpty = true,
-  emptyLabel = "No time",
-  format = clockTime,
-  hint,
-  disabled,
-  layout = "stacked",
-  variant,
-  size,
-  className,
-  triggerClassName
-}) {
-  const id = React10.useId();
-  const items = React10.useMemo(() => {
+function TimeField({ value, step = 30, allowEmpty = true, emptyLabel = "No time", format = clockTime, ...props }) {
+  const options = React11.useMemo(() => {
     const slots = Array.from({ length: Math.ceil(1440 / step) }, (_, index) => `${pad22(Math.floor(index * step / 60))}:${pad22(index * step % 60)}`);
     if (value && !slots.includes(value)) {
       slots.push(value);
@@ -1528,28 +1559,12 @@ function TimeField({
     }
     return [...allowEmpty ? [{ value: "", label: emptyLabel }] : [], ...slots.map((slot) => ({ value: slot, label: format(slot) }))];
   }, [step, value, allowEmpty, emptyLabel, format]);
-  return /* @__PURE__ */ jsx32(PickerField, { label, id, hint, layout, className, children: /* @__PURE__ */ jsxs17(Select, { value: value || "", onValueChange: (next, details) => {
-    if (next == null && details?.reason === "none") return;
-    onValueChange?.(next ?? "");
-  }, disabled, children: [
-    /* @__PURE__ */ jsx32(
-      SelectTrigger,
-      {
-        variant,
-        size,
-        "aria-labelledby": `${id}-label`,
-        "aria-describedby": hint ? `${id}-hint` : void 0,
-        className: cn(layout === "inline" && inlineTriggerClasses, triggerClassName),
-        children: /* @__PURE__ */ jsx32(SelectValue, { children: (current) => items.find((item) => item.value === current)?.label ?? "" })
-      }
-    ),
-    /* @__PURE__ */ jsx32(SelectContent, { children: items.map((item) => /* @__PURE__ */ jsx32(SelectItem, { value: item.value, children: item.label }, item.value)) })
-  ] }) });
+  return /* @__PURE__ */ jsx33(SelectField, { ...props, value: value || "", options });
 }
 
 // src/ui/toast.jsx
 import { Toast } from "@base-ui/react/toast";
-import { jsx as jsx33, jsxs as jsxs18 } from "react/jsx-runtime";
+import { jsx as jsx34, jsxs as jsxs18 } from "react/jsx-runtime";
 var toastManager = Toast.createToastManager();
 var toastCount = 0;
 var toast = (title, description, { tone = "success", timeout, action } = {}) => {
@@ -1571,12 +1586,12 @@ toast.close = (id) => toastManager.close(id);
 var iconColour = { success: "text-[var(--ds-success-text)]", info: "text-[var(--ds-info-icon)]", warning: "text-[var(--ds-warning-icon)]", error: "text-[var(--ds-error-text)]" };
 function ToneIcon({ tone }) {
   const className = cn("flex-none mt-2", iconColour[tone]);
-  if (tone === "success") return /* @__PURE__ */ jsx33(CheckIcon, { "data-slot": "toast-icon", className });
+  if (tone === "success") return /* @__PURE__ */ jsx34(CheckIcon, { "data-slot": "toast-icon", className });
   const info = tone === "info";
   return /* @__PURE__ */ jsxs18("svg", { "data-slot": "toast-icon", viewBox: "0 0 16 16", width: "16", height: "16", "aria-hidden": "true", className, children: [
-    /* @__PURE__ */ jsx33("circle", { cx: "8", cy: "8", r: "6.25", fill: "none", stroke: "currentColor", strokeWidth: "1.5", strokeLinecap: "round", strokeLinejoin: "round" }),
-    /* @__PURE__ */ jsx33("path", { d: info ? "M8 7.4v3.8" : "M8 4.8v3.8", fill: "none", stroke: "currentColor", strokeWidth: "1.6", strokeLinecap: "round", strokeLinejoin: "round" }),
-    /* @__PURE__ */ jsx33("circle", { cx: "8", cy: info ? 4.9 : 11.2, r: "0.95", fill: "currentColor" })
+    /* @__PURE__ */ jsx34("circle", { cx: "8", cy: "8", r: "6.25", fill: "none", stroke: "currentColor", strokeWidth: "1.5", strokeLinecap: "round", strokeLinejoin: "round" }),
+    /* @__PURE__ */ jsx34("path", { d: info ? "M8 7.4v3.8" : "M8 4.8v3.8", fill: "none", stroke: "currentColor", strokeWidth: "1.6", strokeLinecap: "round", strokeLinejoin: "round" }),
+    /* @__PURE__ */ jsx34("circle", { cx: "8", cy: info ? 4.9 : 11.2, r: "0.95", fill: "currentColor" })
   ] });
 }
 function ToastList() {
@@ -1594,13 +1609,13 @@ function ToastList() {
           error ? "tone-error" : "bg-overlay text-ink"
         ),
         children: [
-          /* @__PURE__ */ jsx33(ToneIcon, { tone }),
+          /* @__PURE__ */ jsx34(ToneIcon, { tone }),
           /* @__PURE__ */ jsxs18("div", { "data-slot": "toast-text", className: "flex-1 min-w-0 pt-[5px]", children: [
-            /* @__PURE__ */ jsx33(Toast.Title, { "data-slot": "toast-title", className: "m-0 font-semibold text-[.9375rem] leading-[1.4] tracking-normal wrap-anywhere" }),
-            item.description && /* @__PURE__ */ jsx33(Toast.Description, { "data-slot": "toast-description", className: cn("mt-0.5 mb-0 text-[.875rem]", error ? "text-[var(--ds-error-text)]" : "text-ink-secondary") })
+            /* @__PURE__ */ jsx34(Toast.Title, { "data-slot": "toast-title", className: "m-0 font-semibold text-[.9375rem] leading-[1.4] tracking-normal wrap-anywhere" }),
+            item.description && /* @__PURE__ */ jsx34(Toast.Description, { "data-slot": "toast-description", className: cn("mt-0.5 mb-0 text-[.875rem]", error ? "text-[var(--ds-error-text)]" : "text-ink-secondary") })
           ] }),
-          item.actionProps && /* @__PURE__ */ jsx33(Toast.Action, { "data-slot": "toast-action", className: cn(buttonVariants({ size: "small" }), "flex-none self-center ml-1") }),
-          /* @__PURE__ */ jsx33(Toast.Close, { "data-slot": "toast-close", "aria-label": "Dismiss", className: cn(smallIconButtonClasses, error ? "text-[var(--ds-error-text)]" : "text-ink-secondary hover:text-ink"), children: /* @__PURE__ */ jsx33(CloseIcon, {}) })
+          item.actionProps && /* @__PURE__ */ jsx34(Toast.Action, { "data-slot": "toast-action", className: cn(buttonVariants({ size: "small" }), "flex-none self-center ml-1") }),
+          /* @__PURE__ */ jsx34(Toast.Close, { "data-slot": "toast-close", "aria-label": "Dismiss", className: cn(smallIconButtonClasses, error ? "text-[var(--ds-error-text)]" : "text-ink-secondary hover:text-ink"), children: /* @__PURE__ */ jsx34(CloseIcon, {}) })
         ]
       },
       item.id
@@ -1610,8 +1625,38 @@ function ToastList() {
 function ToastProvider({ children, limit = 3 }) {
   return /* @__PURE__ */ jsxs18(Toast.Provider, { toastManager, limit, children: [
     children,
-    /* @__PURE__ */ jsx33(Toast.Portal, { children: /* @__PURE__ */ jsx33(Toast.Viewport, { "data-slot": "toast-viewport", className: "fixed z-180 right-6 bottom-6 flex flex-col gap-2 w-[min(380px,calc(100vw-32px))] outline-none max-[700.98px]:left-4 max-[700.98px]:right-4 max-[700.98px]:bottom-4 max-[700.98px]:w-auto", children: /* @__PURE__ */ jsx33(ToastList, {}) }) })
+    /* @__PURE__ */ jsx34(Toast.Portal, { children: /* @__PURE__ */ jsx34(Toast.Viewport, { "data-slot": "toast-viewport", className: "fixed z-180 right-6 bottom-6 flex flex-col gap-2 w-[min(380px,calc(100vw-32px))] outline-none max-[700.98px]:left-4 max-[700.98px]:right-4 max-[700.98px]:bottom-4 max-[700.98px]:w-auto", children: /* @__PURE__ */ jsx34(ToastList, {}) }) })
   ] });
+}
+
+// src/ui/textarea.jsx
+import { jsx as jsx35 } from "react/jsx-runtime";
+function Textarea({ className, ...props }) {
+  return /* @__PURE__ */ jsx35("textarea", { "data-slot": "textarea", className: cn(inputClasses, "placeholder:text-ink-secondary placeholder:opacity-100", className), ...props });
+}
+
+// src/ui/nav-tabs.jsx
+import { jsx as jsx36 } from "react/jsx-runtime";
+function NavTabs({ className, ...props }) {
+  return /* @__PURE__ */ jsx36("nav", { "data-slot": "nav-tabs", className: cn("flex flex-wrap gap-x-6 gap-y-0 border-b-[1.5px] border-dashed border-stitch", className), ...props });
+}
+function NavTab({ className, ...props }) {
+  return /* @__PURE__ */ jsx36(
+    "a",
+    {
+      "data-slot": "nav-tab",
+      className: cn(
+        "relative inline-flex items-center min-h-11 p-0 border-0 bg-transparent text-ink-secondary font-sans font-semibold text-[.875rem] leading-none no-underline whitespace-nowrap cursor-pointer hover:text-ink",
+        "aria-[current=page]:text-ink aria-selected:text-ink aria-pressed:text-ink",
+        "aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-0 aria-[current=page]:after:-bottom-0.5 aria-[current=page]:after:h-[3px] aria-[current=page]:after:rounded-[2px] aria-[current=page]:after:bg-link",
+        "aria-selected:after:absolute aria-selected:after:inset-x-0 aria-selected:after:-bottom-0.5 aria-selected:after:h-[3px] aria-selected:after:rounded-[2px] aria-selected:after:bg-link",
+        "aria-pressed:after:absolute aria-pressed:after:inset-x-0 aria-pressed:after:-bottom-0.5 aria-pressed:after:h-[3px] aria-pressed:after:rounded-[2px] aria-pressed:after:bg-link",
+        "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus focus-visible:rounded-[6px]",
+        className
+      ),
+      ...props
+    }
+  );
 }
 export {
   Alert,
@@ -1678,6 +1723,8 @@ export {
   NativeSelect,
   NativeSelectOptGroup,
   NativeSelectOption,
+  NavTab,
+  NavTabs,
   NumberStepper,
   NumericField,
   PageHeader,
@@ -1691,6 +1738,7 @@ export {
   SegmentedControl,
   Select,
   SelectContent,
+  SelectField,
   SelectGroup,
   SelectItem,
   SelectLabel,
@@ -1708,6 +1756,7 @@ export {
   TableHead,
   TableHeader,
   TableRow,
+  Textarea,
   TimeField,
   ToastProvider,
   Toggle,

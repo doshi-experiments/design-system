@@ -35,12 +35,13 @@ function FieldGroup({ className, ...props }) {
   )
 }
 
-// orientation="choice" is a checkbox field: the label is the row and the hint sits under its text.
+// orientation="choice" is a checkbox field: the label is the row and the hint sits under its text,
+// with no margin above or below, as .ds-checkbox-field's hint set (not left to a page's reset).
 const fieldVariants = cva("min-w-0 font-sans", {
   variants: {
     orientation: {
       vertical: "relative",
-      choice: "*:data-[slot=field-description]:ml-8 *:data-[slot=field-description]:mt-0 *:data-[slot=field-error]:ml-8 *:data-[slot=field-error]:mt-0",
+      choice: "*:data-[slot=field-description]:ml-8 *:data-[slot=field-description]:my-0 *:data-[slot=field-error]:ml-8 *:data-[slot=field-error]:my-0",
     },
   },
   defaultVariants: {

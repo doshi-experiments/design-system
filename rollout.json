@@ -46,6 +46,13 @@
       "packageDirectory": "ingest/frontend",
       "tarballDirectory": "vendor",
       "validation": "Build the frontend, run Finance's Python tests and synthetic browser checks, then rebuild its review image."
+    },
+    {
+      "id": "household-tasks",
+      "directory": "household-tasks",
+      "validation": "npm ci && npm run build in frontend/, the offline tests, and a local preview with synthetic data (never on the server). The tarball stays gitignored in frontend/vendor/; the server copy needs it there to build.",
+      "packageDirectory": "frontend",
+      "tarballDirectory": "vendor"
     }
   ]
 }

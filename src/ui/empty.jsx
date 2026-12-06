@@ -7,8 +7,9 @@ function Empty({ className, ...props }) {
   return <div data-slot="empty" className={cn("px-5 py-8 text-left text-ink font-sans", className)} {...props} />
 }
 
+// Bold, as .ds-empty-state h2 drew in every app: it set no weight and took the browser's.
 function EmptyTitle({ className, ...props }) {
-  return <h2 data-slot="empty-title" className={cn("m-0 mb-3 text-[1.25rem]", className)} {...props} />
+  return <h2 data-slot="empty-title" className={cn("m-0 mb-3 text-[1.25rem] font-bold", className)} {...props} />
 }
 
 function EmptyDescription({ className, ...props }) {

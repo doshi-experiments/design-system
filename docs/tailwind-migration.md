@@ -15,6 +15,8 @@ were never given a release, and every app uses some, so they come first (decided
 for Finance and household-tasks. Each app then moves once, fully off `/react` and `ds-*`.
 Mr. Shake, the calculator, experiments-landing and visualizations moved on 0.14.0 (28 November). The portfolio moves on 0.15.0 and, by Rishabh's choice (30 November), follows the shared
 appearance, with a dark design for its felt faces; its stylesheets stay CSS over the shared tokens.
+household-tasks moves on 0.16.0, which adds the `SelectField`, `Textarea` and `NavTabs` it
+needed, and joins `rollout.json` (question 7, as recommended).
 
 Every app moves onto Tailwind CSS v4, with React components that follow shadcn's
 structure on Base UI. Felt stays exactly as it is: same tokens, same surfaces, same
