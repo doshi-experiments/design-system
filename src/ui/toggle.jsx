@@ -18,9 +18,10 @@ const toggleVariants = cva(
       },
       size: {
         default: "",
-        // The ::after keeps the full target as the hit area.
+        // The ::after keeps the full target as the hit area. The line height is restated because
+        // cn() drops the base leading once a font size follows it.
         small:
-          "min-h-control-compact px-2.5 py-1 text-[.8125rem] after:absolute after:inset-x-0 after:top-1/2 after:h-[max(100%,var(--ds-control-target))] after:-translate-y-1/2",
+          "min-h-control-compact px-2.5 py-1 text-[.8125rem] leading-[1.25] after:absolute after:inset-x-0 after:top-1/2 after:h-[max(100%,var(--ds-control-target))] after:-translate-y-1/2",
       },
     },
     defaultVariants: {
