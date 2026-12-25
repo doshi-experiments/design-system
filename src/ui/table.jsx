@@ -2,16 +2,17 @@ import { cn } from "@/ui/cn"
 
 // From `shadcn add table` (base-nova, 4.23.0), restyled to Felt as /react's DataTable draws it: a
 // raised panel that scrolls (a focusable, labelled region) around a native table, so it keeps
-// table semantics rather than an ARIA grid. Headers stick to the top; cells stay on one line,
+// table semantics rather than an ARIA grid. busy marks the region while its rows are saving. Headers stick to the top; cells stay on one line,
 // and a column of long text opts into wrapping with whitespace-normal wrap-break-word.
 
-function Table({ className, label = "Results table", maxHeight, containerClassName, ...props }) {
+function Table({ className, label = "Results table", maxHeight, containerClassName, busy = false, ...props }) {
   return (
     <div
       data-slot="table-container"
       tabIndex={0}
       role="region"
       aria-label={props["aria-label"] || label}
+      aria-busy={busy || undefined}
       style={maxHeight ? { maxHeight } : undefined}
       className={cn(
         "max-w-full overflow-auto border-0 rounded-container bg-raised shadow-raised in-data-[slot=card]:rounded-control focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-focus",

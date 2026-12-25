@@ -11,8 +11,8 @@ function EditableTable({ data, columns, getRowId, caption, label = "Editable tab
     {
       label,
       maxHeight,
-      "aria-busy": busy || void 0,
-      className: cn("[&_th]:align-middle [&_td]:align-middle [&_[data-slot=field]]:min-w-[170px] [&_[data-slot=field-label]:not(.sr-only)]:m-0", className),
+      busy,
+      className: cn("[&_th]:align-middle [&_td]:align-middle [&_[data-slot=field]:not([data-orientation=choice])]:min-w-[170px] [&_[data-slot=field-label]:not(.sr-only)]:m-0", className),
       children: [
         caption && /* @__PURE__ */ jsx(TableCaption, { children: caption }),
         /* @__PURE__ */ jsx(TableHeader, { children: table.getHeaderGroups().map((group) => /* @__PURE__ */ jsx(TableRow, { children: group.headers.map((header) => /* @__PURE__ */ jsx(

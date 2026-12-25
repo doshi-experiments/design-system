@@ -79,7 +79,9 @@ try {
 
   const settings = [];
   for (const theme of ['light', 'dark']) for (const width of [390, 1440]) for (const density of ['comfortable', 'game']) settings.push({theme, density, width});
-  for (const setting of settings) {
+  // UI_JOBS=4 checks that many settings at once, for a local run; CI does one at a time.
+  const queue = [...settings];
+  const work = async () => {for (let setting; (setting = queue.shift());) {
     const label = `${setting.theme} ${setting.width}px ${setting.density}`;
     const old = await open('old', setting), next = await open('new', setting);
     // UI_ONLY=a,b runs just those cases (prefix match), for working on a few components.
@@ -161,6 +163,18 @@ try {
     if (!await next.getByText('No matches.').isVisible()) failures.push(`${label} combobox: no empty message`);
     await next.keyboard.press('Escape'); await combo.blur();
     checks += 4;
+    // Dialog: closing one the app opened returns focus to the button that opened it.
+    const discard = next.getByRole('button', {name: 'Discard draft'});
+    for (const close of ['Keep it', 'Escape']) {
+      await discard.click(); await next.getByRole('dialog', {name: 'Discard this draft?'}).waitFor();
+      if (close === 'Escape') await next.keyboard.press('Escape'); else await next.getByRole('button', {name: close}).click();
+      await next.getByRole('dialog', {name: 'Discard this draft?'}).waitFor({state: 'hidden'});
+      const returned = await discard.evaluate(el => new Promise(done => {let tries = 20; const look = () => el === document.activeElement ? done(true) : tries-- ? setTimeout(look, 50) : done(false); look();}));
+      if (!returned) failures.push(`${label} dialog: ${close} did not return focus to the button that opened it`);
+      checks++;
+    }
+    if (await next.getByRole('region', {name: 'Rows to skip'}).getAttribute('aria-busy') !== 'true') failures.push(`${label} editable table: busy is not on its region`);
+    checks++;
     // Pickers: choose a time from the list; move a day with the arrow keys and take it with Enter;
     // clear the date; and the calendar never lands on a day before min.
     const month = await next.evaluate(() => window.__month);
@@ -227,7 +241,8 @@ try {
     await old.screenshot({path: join(shots, `${setting.theme}-${setting.width}-${setting.density}-old.png`), fullPage: true});
     await next.screenshot({path: join(shots, `${setting.theme}-${setting.width}-${setting.density}-new.png`), fullPage: true});
     await old.close(); await next.close();
-  }
+  }};
+  await Promise.all(Array.from({length: Number(process.env.UI_JOBS) || 1}, work));
   assert.deepEqual(failures, [], `\n${failures.join('\n')}`); checks++;
   console.log(JSON.stringify({checks, status: 'passed', noise, coverage: `${cases.length} cases and the toast stack: /ui against /react by computed style of every named part (rest, plus hover and focus for controls) and by pixel, in light and dark, at 390 and 1440px, at comfortable and game density`, screenshots: 'test-results/ui-parity'}));
 } finally {
