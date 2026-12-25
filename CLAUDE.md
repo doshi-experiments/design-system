@@ -26,11 +26,11 @@ npm run build              # writes dist/ (committed)
 npm test                   # node --test: tokens, appearance, rollout
 node --test tests/tokens.test.mjs
 npm run test:components    # Playwright; needs `npx playwright install --with-deps chromium`
-node scripts/check-tailwind.mjs   # just the 0.10 Button parity check (part of test:components)
-node scripts/check-ui.mjs         # just the 0.11 /ui-against-/react parity check (part of test:components)
+node scripts/check-tailwind.mjs   # just the Button drawing check (part of test:components)
+node scripts/check-ui.mjs         # just the drawing check, /ui against frozen 0.x (part of test:components)
 npm run preview            # builds preview/build/, then http://localhost:4174/preview/ (tailwind.html compares buttons)
 npm run rollout -- --workspace <dir> [--apply] [--only a,b]
-node scripts/ds-usage.mjs <checkout>…  # ds-* classes and /react imports an app still has
+node scripts/ds-usage.mjs <checkout>…  # 0.x classes and removed imports a checkout still has
 ```
 
 CI (`.github/workflows/checks.yml`) runs the build and fails on `git diff --exit-code -- dist`, so always commit a rebuilt `dist/`. It then runs `npm test`, the Playwright component checks and `npm pack --dry-run`.
@@ -46,9 +46,9 @@ The cross-app browser checks (`test:browser`, `test:calculator`, `test:identity`
 ## Architecture
 
 - `src/tokens.js` is the single source. `foundation` holds type, space, radii, motion and the signal gradients; `appearances.light/dark` hold colours; `projectAppearanceOverrides` is empty, so every project resolves to one palette ("one look for everything"). `resolveTokens()` adds `focus` (= `action-link`) and amount colours. `scripts/build.mjs` turns it into `tokens.css` (one rule per project × appearance), `tokens.json` and the font faces.
-- `src/components.css` styles the React components (`src/react.js`, `src/table.js`) and static classes. `src/legacy.css` maps older site variable names onto tokens. `src/site.js` mounts the static header; `src/theme.js` is the appearance controller; `src/prepaint.js` must load synchronously in `<head>` before styles.
-- Tailwind CSS v4 (0.10): `src/tailwind-theme.js` maps Tailwind theme names onto `--ds-*` tokens; `scripts/tailwind.mjs` writes `dist/tailwind.css` from it (theme, `@custom-variant`s, `@utility` surfaces). `src/ui/` holds components in shadcn's shape (cva over Base UI, `data-slot`, `cn()`), compiled by esbuild into `dist/ui.js`. `docs/tailwind-migration.md` is the plan. Never define shadcn's colour names (`primary`, `muted`, `foreground`…) or a signal text colour; `tests/tailwind.test.mjs` fails on them.
-- Porting a shadcn component: `npx shadcn@4.23.0 add <name>` (`components.json`: base-nova, JSX). The registry imports `cn` from the `cn` npm package and the CLI installs it; uninstall it and import from `@/ui/cn` instead. Restyle every class to Felt, keep `forwardRef` while a consumer runs React 18, export it from `src/ui/index.js`, and add a parity check against the `ds-*` version.
+- `tests/reference/` is 0.x's `react.js`, `table.js` and `components.css`, frozen and unpublished: the drawing checks compare `/ui` with it. Never fix or extend it; a deliberate visual change edits the case's `ignore` in `preview/ui-parity.jsx`. `src/site.js` mounts the static header; `src/theme.js` is the appearance controller; `src/prepaint.js` must load synchronously in `<head>` before styles.
+- Tailwind CSS v4 (0.10): `src/tailwind-theme.js` maps Tailwind theme names onto `--ds-*` tokens; `scripts/tailwind.mjs` writes `dist/tailwind.css` from it (theme, `@custom-variant`s, `@utility` surfaces). `src/ui/` holds components in shadcn's shape (cva over Base UI, `data-slot`, `cn()`), compiled by esbuild into `dist/ui.js`. `docs/tailwind-migration.md` records the move. Never define shadcn's colour names (`primary`, `muted`, `foreground`…) or a signal text colour; `tests/tailwind.test.mjs` fails on them.
+- Porting a shadcn component: `npx shadcn@4.23.0 add <name>` (`components.json`: base-nova, JSX). The registry imports `cn` from the `cn` npm package and the CLI installs it; uninstall it and import from `@/ui/cn` instead. Restyle every class to Felt, keep `forwardRef` while a consumer runs React 18, export it from `src/ui/index.js`, and add its behaviour to `preview/component-lab.jsx` and `check-components.mjs`.
 - Consumers never take a live dependency: each commits an `npm pack` tarball, which `npm ci` checks against its lockfile. The portfolio's `/versions/` still commits a snapshot with `release.json` hashes. The calculator and Mr. Shake build with the Tailwind CLI and copy fonts and `felt/` from the tarball; experiments-landing and visualizations build with Vite into `dist/`, which the browser checks serve.
 
 ## Invariants that are easy to break

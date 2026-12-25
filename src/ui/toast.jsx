@@ -3,7 +3,7 @@ import { cn } from "@/ui/cn"
 import { buttonVariants } from "@/ui/button"
 import { CheckIcon, CloseIcon, smallIconButtonClasses } from "@/ui/icons"
 
-// Toasts, as /react's toast draws them: confirmations that outlive the page that raised them,
+// Toasts, as 0.x's toast draws them: confirmations that outlive the page that raised them,
 // bottom right with the newest at the bottom, full width on a phone. Mount ToastProvider once,
 // then call toast(title, description?, {tone, timeout, action}) from anywhere. It returns the
 // toast's id for toast.close(id). action: {label, onAction} adds one small button, such as Undo,

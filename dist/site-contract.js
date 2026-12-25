@@ -7,7 +7,7 @@ export function projectTitle(project) {return titles[project] || String(project 
 export const appearanceOptions = [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']];
 
 // The global header's Tailwind classes (0.14), shared by /ui's SiteHeader and site.js's static
-// header so they stay one drawing. They draw what components.css's .ds-site-* rules draw; below
+// header so they stay one drawing. They draw what 0.x's .ds-site-* rules drew; below
 // 641px the header stacks the appearance control beside the links. tailwind.css scans this file.
 const narrow = 'max-[640.98px]:';
 export const siteHeaderClasses = {

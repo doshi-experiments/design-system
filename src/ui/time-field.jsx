@@ -8,7 +8,7 @@ const clockTime = (hhmm) => {
   return `${((hour + 11) % 12) + 1}:${pad2(minute)} ${hour < 12 ? "AM" : "PM"}`
 }
 
-// A time of day from a felt Select, as /react's TimeField: `step`-minute slots (plus the current
+// A time of day from a felt Select, as 0.x's TimeField: `step`-minute slots (plus the current
 // value if it is off the grid), and '' for no time unless allowEmpty is false. value: "HH:MM".
 function TimeField({ value, step = 30, allowEmpty = true, emptyLabel = "No time", format = clockTime, ...props }) {
   const options = React.useMemo(() => {

@@ -123,7 +123,7 @@ ${block(theme)}
 }
 
 /* Buttons and chips for pages without React: the same classes as /ui's Button, keyed on the
-   attributes /react's Button writes, so <button class="ds-button" data-variant="primary"> draws
+   attributes 0.x's Button wrote, so <button class="ds-button" data-variant="primary"> draws
    what <Button variant="primary"> draws. data-size takes small or icon. */
 ${buttonUtility()}
 @utility ds-chip {

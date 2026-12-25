@@ -99,7 +99,7 @@ function Calendar({ value, min, max, format, onPick }) {
   )
 }
 
-// A date field that opens the calendar in a felt popup, as /react's DateField. value: YYYY-MM-DD or ''.
+// A date field that opens the calendar in a felt popup, as 0.x's DateField. value: YYYY-MM-DD or ''.
 function DateField({ label, value, onValueChange, hint, min, max, placeholder = "No date", clearable = true, layout = "stacked",
   size, format = formatDate, todayLabel = "Today", clearLabel = "Clear", className, triggerClassName }) {
   const id = React.useId()

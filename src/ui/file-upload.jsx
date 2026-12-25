@@ -2,7 +2,7 @@ import * as React from "react"
 import { cn } from "@/ui/cn"
 import { FieldDescription, FieldError, FieldLabel } from "@/ui/field"
 
-// A file picker in a pressed-in, stitched well, as /react's FileUpload draws it: the label, the
+// A file picker in a pressed-in, stitched well, as 0.x's FileUpload draws it: the label, the
 // native input with a raised "choose" pill, and a hint or error under it. onFilesChange gets an
 // array of the chosen files.
 function FileUpload({ label = "Choose files", onFilesChange, accept, multiple = false, hint, disabled = false, error, className, id: providedId, onChange, ...props }) {

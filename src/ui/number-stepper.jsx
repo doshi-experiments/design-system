@@ -2,7 +2,7 @@ import * as React from "react"
 import { cn } from "@/ui/cn"
 import { Button } from "@/ui/button"
 
-// A bounded counter for touch-first setup screens, as /react's NumberStepper draws it: round
+// A bounded counter for touch-first setup screens, as 0.x's NumberStepper draws it: round
 // − and + keys either side of a large live value. The app owns validation.
 function NumberStepper({ label, value, min = 0, max = Infinity, step = 1, onValueChange, suffix, decreaseLabel, increaseLabel, className }) {
   const id = React.useId()

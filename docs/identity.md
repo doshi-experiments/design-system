@@ -71,7 +71,7 @@ Body text is 16px in apps and 18px in portfolio prose, with a 1.55 line-height a
 64-character measure. The type scale stays 16, 20, 25, 31, 39, 49, and 61px, with one
 smaller step, 14px (`text-caption`), for captions, table cells, chart notes and helper
 text. Below it sits only the shared components' own small type: 13px labels, affixes and
-chips, 12px field hints and 11px badges. A card's heading is the 20px step at weight 500 (`.ds-card-title`, or
+chips, 12px field hints and 11px badges. A card's heading is the 20px step at weight 500 (`CardTitle`, or
 `text-card font-medium`). Financial values use tabular numerals and right alignment.
 
 Buttons, keys, chips and segments are pills (`radius-pill`); fields, selects, tracks and
@@ -93,7 +93,7 @@ them as it is reworked.
 
 Results never look like inputs: figures sit on a raised results card under a stitched
 rule, not in pressed wells. Local navigation inside an app (calculator tabs, Finance
-sections) is an underline in the signal-text colour (`.ds-tab`), not a pill; a
+sections) is an underline in the signal-text colour (`NavTab`), not a pill; a
 segmented control (a recessed track with a raised key) chooses between values.
 
 The portfolio splits its 2025 hand-made site against the felt face with a draggable

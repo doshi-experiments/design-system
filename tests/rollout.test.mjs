@@ -35,7 +35,7 @@ async function fixture(t) {
   await writeFile(resolve(source, 'scripts/build.mjs'), '// Fixture build: assets already generated.\n');
   const pkg = {name: packageName, version: '0.1.0', private: true, files: ['dist']};
   await json(resolve(source, 'package.json'), pkg);
-  for (const name of ['components.css', 'tokens.css', 'tokens.js', 'tokens.json', 'theme.js', 'legacy.css', 'metadata.js', 'site.js', 'site-contract.js', 'prepaint.js', 'fonts/host-grotesk-latin.woff2', 'fonts/host-grotesk-latin-ext.woff2', 'fonts/host-grotesk-OFL.txt', 'fonts/host-grotesk-source.txt', 'felt/fibre-light.svg', 'felt/fibre-dark.svg']) await writeFile(resolve(source, 'dist', name), `old ${name}`);
+  for (const name of ['tokens.css', 'tokens.js', 'tokens.json', 'theme.js', 'metadata.js', 'site.js', 'site-contract.js', 'prepaint.js', 'fonts/host-grotesk-latin.woff2', 'fonts/host-grotesk-latin-ext.woff2', 'fonts/host-grotesk-OFL.txt', 'fonts/host-grotesk-source.txt', 'felt/fibre-light.svg', 'felt/fibre-dark.svg']) await writeFile(resolve(source, 'dist', name), `old ${name}`);
   const snapshotRoot = resolve(workspace, 'static-app');
   const appRoot = resolve(workspace, 'react-app');
   const appPackage = resolve(appRoot, 'ingest/frontend');
@@ -65,7 +65,7 @@ async function fixture(t) {
   }
   pkg.version = '0.2.0';
   await json(resolve(source, 'package.json'), pkg);
-  await writeFile(resolve(source, 'dist/components.css'), 'new shared component styles');
+  await writeFile(resolve(source, 'dist/tokens.css'), 'new shared tokens');
   const manifest = {schemaVersion: 1, packageName, consumers: [
     {id: 'static-app', directory: 'static-app', snapshot: 'public/design-system'},
     {id: 'react-app', directory: 'react-app', packageDirectory: 'ingest/frontend', tarballDirectory: 'vendor', references: ['Dockerfile']},
@@ -90,7 +90,7 @@ test('one rollout synchronizes snapshots, nested package locks, tarballs, and Do
   await applyRollout(await planRollout(f.options), {offline: true});
   const metadata = JSON.parse(await readFile(resolve(f.snapshotRoot, 'public/design-system/release.json')));
   assert.equal(metadata.version, '0.2.0');
-  assert.equal(await readFile(resolve(f.snapshotRoot, 'public/design-system/components.css'), 'utf8'), 'new shared component styles');
+  assert.equal(await readFile(resolve(f.snapshotRoot, 'public/design-system/tokens.css'), 'utf8'), 'new shared tokens');
   for (const name of ['fonts/hanken-grotesk.ttf', 'fonts/hanken-grotesk-OFL.txt']) await assert.rejects(readFile(resolve(f.snapshotRoot, 'public/design-system', name)), {code: 'ENOENT'});
   assert.equal(await readFile(resolve(f.snapshotRoot, 'public/design-system/fonts/consumer-note.txt'), 'utf8'), 'Unmanaged consumer content');
   const packageJSON = JSON.parse(await readFile(resolve(f.appPackage, 'package.json')));
@@ -134,12 +134,12 @@ test('existing release versions cannot silently acquire changed artifacts', asyn
   const f = await fixture(t);
   await applyRollout(await planRollout(f.options), {offline: true});
   const before = await tree(f.workspace);
-  await writeFile(resolve(f.source, 'dist/components.css'), 'changed without a version bump');
+  await writeFile(resolve(f.source, 'dist/tokens.css'), 'changed without a version bump');
   await assert.rejects(applyRollout(await planRollout({...f.options, allowDirty: true}), {offline: true}), /Bump the shared package version/);
   assert.deepEqual(await tree(f.workspace), before);
   await assert.rejects(applyRollout(await planRollout({...f.options, allowDirty: true, only: 'react-app'}), {offline: true}), /different tarball/);
   assert.deepEqual(await tree(f.workspace), before);
-  await writeFile(resolve(f.source, 'dist/components.css'), 'new shared component styles');
+  await writeFile(resolve(f.source, 'dist/tokens.css'), 'new shared tokens');
   const metadataPath = resolve(f.snapshotRoot, 'public/design-system/release.json');
   const metadata = JSON.parse(await readFile(metadataPath));
   const obsoleteName = 'fonts/retired-at-same-version.txt';

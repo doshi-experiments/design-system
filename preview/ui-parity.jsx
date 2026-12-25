@@ -1,11 +1,12 @@
-// The 0.11 comparison: each /react component beside the /ui composition that replaces it.
+// The drawing comparison: each frozen 0.x component (tests/reference/) beside the /ui composition
+// that replaced it.
 // scripts/check-ui.mjs renders one set per page (?set=old on a page with components.css,
 // ?set=new on a page with Tailwind alone) and compares the parts each case names.
 import * as React from 'react'
 import {createRoot} from 'react-dom/client'
-import * as Old from '../dist/react.js'
+import * as Old from '../tests/reference/react.js'
 import * as New from '../dist/ui.js'
-import {EditableTable as OldEditableTable} from '../dist/table.js'
+import {EditableTable as OldEditableTable} from '../tests/reference/table.js'
 import {EditableTable as NewEditableTable} from '../dist/ui-table.js'
 import {mountSiteHeader} from '../dist/site.js'
 
@@ -125,6 +126,14 @@ function StaticHeader({project, showProjectTitle = true}) {
   const ref = React.useRef(null)
   React.useEffect(() => {const header = mountSiteHeader(ref.current, {project, controller: stubController, showProjectTitle}); return () => header.destroy()}, [project, showProjectTitle])
   return <div ref={ref} />
+}
+// 0.x's static header without its title, as site.js wrote it; Old.SiteHeader always shows one.
+function OldStaticHeader() {
+  return <header className="ds-site-header ds-site-header--without-title">
+    <nav className="ds-site-navigation" aria-label="Global navigation"><a className="ds-site-link" href="https://rishabhdoshi.com/">Home</a><a className="ds-site-link" href="https://experiments.rishabhdoshi.com/" aria-current="page">Experiments</a></nav>
+    <label className="ds-appearance"><span className="ds-appearance-label" id="old-static-appearance">Appearance</span>
+      <select className="ds-appearance-select" aria-labelledby="old-static-appearance" defaultValue="system"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+  </header>
 }
 const headerParts = {header: ['header', 'header'], nav: ['nav', 'nav'], link: ['nav a:not([aria-current])', 'nav a:not([aria-current])'], current: ['nav a[aria-current]', 'nav a[aria-current]'],
   appearance: ['label', 'label'], appearanceLabel: ['label span', 'label span'], select: ['select', 'select']}
@@ -258,7 +267,7 @@ cases.push(
   {id: 'site-header-static', target: 'link', pixels: false, parts: {...headerParts, project: ['header > span', 'header > span']},
     old: <Old.SiteHeader project="experiments" />, new: <StaticHeader project="experiments" />},
   {id: 'site-header-static-untitled', parts: {header: ['header', 'header'], appearance: ['label', 'label']},
-    old: <div ref={el => el && mountSiteHeader(el, {project: 'experiments', controller: stubController, showProjectTitle: false})} />,
+    old: <OldStaticHeader />,
     new: <StaticHeader project="experiments" showProjectTitle={false} />},
   {id: 'disclosure', target: 'summary', parts: {root: ['details', 'details'], summary: ['summary', 'summary']},
     old: <Old.Disclosure title="Technical details"><p>The source columns are preserved.</p></Old.Disclosure>,
@@ -377,7 +386,7 @@ cases.push(
     new: <NewEditableTable data={rows} columns={[...newColumns, newTick]} getRowId={row => row.id} label="Rows to skip" busy />},
 )
 
-// Combobox is new, so it has no /react counterpart; check-ui.mjs drives it instead.
+// Combobox is new, so it has no 0.x counterpart; check-ui.mjs drives it instead.
 const categories = [{value: 'food', label: 'Food'}, {value: 'fuel', label: 'Fuel'}, {value: 'travel', label: 'Travel'}]
 function ComboboxCase() {
   const [value, setValue] = React.useState('')

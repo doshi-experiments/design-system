@@ -4,7 +4,7 @@ import { Field, FieldDescription, FieldHeading, FieldLabel } from "@/ui/field"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/ui/input-group"
 import { Slider } from "@/ui/slider"
 
-// Felt's number fields, as /react's NumericField and RangeField draw and behave. The text stays
+// Felt's number fields, as 0.x's NumericField and RangeField draw and behave. The text stays
 // the app's: sanitize cleans what is typed or pasted (and the hint says when characters were
 // dropped), parse and format convert, arrow keys step (Shift for ten), and a value outside min
 // and max turns the well red and says the range. Business parsing stays in the app; this never

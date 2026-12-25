@@ -1,6 +1,6 @@
 import { cn } from "@/ui/cn"
 
-// The top of an app page, as /react's PageHeader draws it: an eyebrow in the signal-text
+// The top of an app page, as 0.x's PageHeader draws it: an eyebrow in the signal-text
 // colour, the display-size title, a description in a readable measure, and actions beside them.
 function PageHeader({ eyebrow, title, description, actions, className }) {
   return (

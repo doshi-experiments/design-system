@@ -2,7 +2,7 @@ import { flexRender, getCoreRowModel, useReactTable } from "@tanstack/react-tabl
 import { cn } from "@/ui/cn"
 import { Table, TableBody, TableCaption, TableCell, TableEmpty, TableHead, TableHeader, TableRow } from "@/ui/table"
 
-// /react's EditableTable on /ui's Table: TanStack renders the rows; apps own the column
+// 0.x's EditableTable on /ui's Table: TanStack renders the rows; apps own the column
 // definitions, immutable fields, editing controls and persistence, and table.meta reaches every
 // cell. A checkbox field stays as narrow as its box; other fields take 170px. It ships as /ui/table because @tanstack/react-table is an optional peer dependency.
 function EditableTable({ data, columns, getRowId, caption, label = "Editable table", emptyMessage = "No rows to show.", maxHeight, meta, className = "", onRowClick, rowClassName, busy = false }) {

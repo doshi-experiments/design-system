@@ -1,6 +1,6 @@
 import { cn } from "@/ui/cn"
 
-// An app's frame, as /react's AppShell draws it: a skip link, a sticky sidebar (brand, navigation,
+// An app's frame, as 0.x's AppShell draws it: a skip link, a sticky sidebar (brand, navigation,
 // then actions and a footer at the bottom) behind a stitched edge, and the main column. At 800px
 // and below the sidebar sits on top and the navigation becomes two columns.
 // navigation: [{id, label, href?, onClick?, active?, disabled?, icon?}]

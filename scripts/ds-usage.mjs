@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Counts what each consumer still uses from the pre-Tailwind system: ds-* classes and
-// imports of /react. Every migration PR reports its counts, and 1.0.0 removes the old
-// classes only once every consumer reads zero (--fail-on-any).
+// Counts what a consumer still uses from 0.x: ds-* classes, and imports of the exports 1.0.0
+// removed (/react, /table, components.css and legacy.css). Zero means it can take 1.0
+// (--fail-on-any to check).
 //   node scripts/ds-usage.mjs [--workspace DIR] [--only a,b] [--fail-on-any] [--json] [checkout ...]
 // Given checkouts, it scans those; otherwise it scans rollout.json's consumers in the workspace.
 import {readFile, readdir} from 'node:fs/promises';
@@ -13,9 +13,9 @@ import {sourceDirectory} from './sync.mjs';
 const skipped = new Set(['.git', 'node_modules', 'dist', 'vendor', 'versions', 'design-system', 'test-results', '.wrangler', 'build']);
 const extensions = /\.(?:html|jsx?|mjs|css|tsx?)$/;
 const classPattern = /(?<![\w-])ds-[a-z][\w-]*/g;
-// tailwind.css defines these as utilities too (0.10.2), so they outlive components.css.
+// tailwind.css defines these as utilities too (0.10.2), so they outlived components.css.
 const utilities = new Set(['ds-button', 'ds-chip']);
-const reactPattern = /design-system\/react(?:\.js)?['"]/g;
+const removedPattern = /design-system\/(?:(?:dist\/)?(?:components|legacy)\.css|(?:react|table)(?:\.js)?)['"]/g;
 
 async function* files(directory) {
   for (const entry of await readdir(directory, {withFileTypes: true})) {
@@ -29,10 +29,10 @@ export async function usage(root) {
   for await (const file of files(root)) {
     const source = await readFile(file, 'utf8');
     for (const [name] of source.matchAll(classPattern)) if (!utilities.has(name)) classes[name] = (classes[name] || 0) + 1;
-    if (source.match(reactPattern)) imports.push(relative(root, file));
+    if (source.match(removedPattern)) imports.push(relative(root, file));
   }
   const total = Object.values(classes).reduce((sum, count) => sum + count, 0);
-  return {classes: Object.fromEntries(Object.entries(classes).sort(([, a], [, b]) => b - a)), total, reactImports: imports.sort()};
+  return {classes: Object.fromEntries(Object.entries(classes).sort(([, a], [, b]) => b - a)), total, removedImports: imports.sort()};
 }
 
 export async function main(args = process.argv.slice(2)) {
@@ -53,12 +53,12 @@ export async function main(args = process.argv.slice(2)) {
   const report = {};
   for (const {id, root} of targets) report[id] = await usage(root);
   if (options.json) console.log(JSON.stringify(report, null, 2));
-  else for (const [id, {classes, total, reactImports}] of Object.entries(report)) {
-    console.log(`${id}: ${total} ds-* class uses (${Object.keys(classes).length} distinct), ${reactImports.length} files import /react`);
+  else for (const [id, {classes, total, removedImports}] of Object.entries(report)) {
+    console.log(`${id}: ${total} ds-* class uses (${Object.keys(classes).length} distinct), ${removedImports.length} files import removed exports`);
     for (const [name, count] of Object.entries(classes)) console.log(`  ${name} ${count}`);
-    for (const file of reactImports) console.log(`  /react: ${file}`);
+    for (const file of removedImports) console.log(`  import: ${file}`);
   }
-  if (options.failOnAny && Object.values(report).some(item => item.total || item.reactImports.length)) process.exitCode = 1;
+  if (options.failOnAny && Object.values(report).some(item => item.total || item.removedImports.length)) process.exitCode = 1;
 }
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {

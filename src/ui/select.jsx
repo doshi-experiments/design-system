@@ -4,7 +4,7 @@ import { cn } from "@/ui/cn"
 import { CheckIcon, ChevronIcon } from "@/ui/icons"
 import { menuClasses } from "@/ui/menu-classes"
 
-// From `shadcn add select` (base-nova, 4.23.0), restyled to Felt as /react's Select draws it: one
+// From `shadcn add select` (base-nova, 4.23.0), restyled to Felt as 0.x's Select draws it: one
 // felt popup instead of the operating system's sheet. The trigger is a pressed-in well, or
 // variant="quiet" for a select that sits in a toolbar; size="small" is shorter over the same
 // hit area. Popups sit at z-index 210, above dialogs.

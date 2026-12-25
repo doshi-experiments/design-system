@@ -1,9 +1,9 @@
-// The 0.10 comparison: /react's .ds-button, /ui's Button and the ds-button utility on a plain
+// The button comparison: 0.x's .ds-button, /ui's Button and the ds-button utility on a plain
 // <button>, case by case. Rendered in preview/tailwind-frame.html and by
 // scripts/check-tailwind.mjs, which picks one set with ?set=.
 import * as React from 'react'
 import {createRoot} from 'react-dom/client'
-import {Button as OldButton} from '../dist/react.js'
+import {Button as OldButton} from '../tests/reference/react.js'
 import {Button as NewButton} from '../dist/ui.js'
 
 const cases = [
@@ -34,7 +34,7 @@ function PlusIcon() {
   return <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12" /></svg>
 }
 
-// What a page without React writes: the attributes /react's Button sets, on a plain <button>.
+// What a page without React writes: the attributes the ds-button utility reads, on a plain <button>.
 const HtmlButton = React.forwardRef(function HtmlButton({variant, size, loading = false, disabled = false, ...props}, ref) {
   return <button {...props} ref={ref} type="button" className="ds-button" data-variant={variant} data-size={size} disabled={disabled || loading} aria-busy={loading || undefined} />
 })

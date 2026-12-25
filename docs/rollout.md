@@ -1,12 +1,12 @@
 # Change the source once, prepare every consumer upgrade
 
 The component implementations, component styles, and tokens live in this repository.
-The React applications import `@doshi-experiments/design-system/react`; their tarballs
+The React applications import `@doshi-experiments/design-system/ui`; their tarballs
 are distribution artifacts, not independent copies to maintain. Static sites consume
-the shared CSS recipes and token snapshots. Their application-specific content and
+the same tarball's theme, tokens and static header. Their application-specific content and
 interaction logic remain in their own repositories.
 
-`rollout.json` records all six consumers and their package/snapshot locations. The
+`rollout.json` records all seven consumers and their package/snapshot locations. The
 rollout command builds and packs the source once, copies the same release to every
 selected checkout, updates npm dependencies and lockfiles, and replaces explicit
 Docker tarball references. Finance uses its nested `ingest/frontend/vendor/` folder

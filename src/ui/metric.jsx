@@ -1,6 +1,6 @@
 import { cn } from "@/ui/cn"
 
-// Results, as /react's Metric and DataRow draw them. A metric is a large figure under a
+// Results, as 0.x's Metric and DataRow draw them. A metric is a large figure under a
 // stitched rule with its label and a note; a data row is a label and a right-aligned value.
 // tone is a colour for the figure (a --ds-* value). Help keys lose their surface here.
 

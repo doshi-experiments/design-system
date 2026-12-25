@@ -1,6 +1,6 @@
 import { cn } from "@/ui/cn"
 
-// Felt's disclosure, as /react's Disclosure draws it: a native <details> on a raised panel, so the
+// Felt's disclosure, as 0.x's Disclosure draws it: a native <details> on a raised panel, so the
 // browser keeps keyboard activation and collapsed-content semantics. Pass open only to control it.
 
 function Disclosure({ className, open, defaultOpen = false, ...props }) {

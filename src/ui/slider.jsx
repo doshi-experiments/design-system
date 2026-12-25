@@ -1,7 +1,7 @@
 import { Slider as SliderPrimitive } from "@base-ui/react/slider"
 import { cn } from "@/ui/cn"
 
-// From `shadcn add slider` (base-nova, 4.23.0), restyled to Felt as /react's RangeField draws its
+// From `shadcn add slider` (base-nova, 4.23.0), restyled to Felt as 0.x's RangeField draws its
 // slider: a pressed-in track filled with the signal, and a signal thumb with a white rim (the red
 // reads on wool, the rim on charcoal). The control is a 44px row; the thumb's hit area is 50px.
 // Base UI focuses the hidden range input inside the thumb, so the thumb that contains it rings.

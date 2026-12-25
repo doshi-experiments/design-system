@@ -1,4 +1,4 @@
-// 0.11 parity check: each /ui composition on a page with Tailwind alone must draw what the /react
+// Drawing check: each /ui composition on a page with Tailwind alone must draw what the 0.x
 // component it replaces draws on a page with Tailwind and components.css in a layer, as the apps
 // run them today. For every case in preview/ui-parity.jsx it compares the computed styles of each
 // named part, at rest and (for controls) hovered and focused, and the case's pixels at rest, in
@@ -244,7 +244,7 @@ try {
   }};
   await Promise.all(Array.from({length: Number(process.env.UI_JOBS) || 1}, work));
   assert.deepEqual(failures, [], `\n${failures.join('\n')}`); checks++;
-  console.log(JSON.stringify({checks, status: 'passed', noise, coverage: `${cases.length} cases and the toast stack: /ui against /react by computed style of every named part (rest, plus hover and focus for controls) and by pixel, in light and dark, at 390 and 1440px, at comfortable and game density`, screenshots: 'test-results/ui-parity'}));
+  console.log(JSON.stringify({checks, status: 'passed', noise, coverage: `${cases.length} cases and the toast stack: /ui against 0.x by computed style of every named part (rest, plus hover and focus for controls) and by pixel, in light and dark, at 390 and 1440px, at comfortable and game density`, screenshots: 'test-results/ui-parity'}));
 } finally {
   await browser?.close(); await new Promise(resolve => server.close(resolve)); await rm(out, {recursive: true, force: true});
 }

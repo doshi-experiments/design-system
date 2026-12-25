@@ -1,5 +1,5 @@
 import React from 'react';
-import {siteLinks, projectTitle, appearanceOptions} from './site-contract.js';
+import {siteLinks, projectTitle, appearanceOptions} from '../../src/site-contract.js';
 import {Button as BaseButton} from '@base-ui/react/button';
 import {Popover} from '@base-ui/react/popover';
 import {Radio} from '@base-ui/react/radio';

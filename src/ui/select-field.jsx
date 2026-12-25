@@ -6,7 +6,7 @@ import { PickerField, inlineTriggerClasses } from "@/ui/picker-field"
 const optionOf = (option) => (Array.isArray(option) ? { value: option[0], label: option[1] } : option)
 const groupOf = (group) => (Array.isArray(group) ? { label: group[0], options: group[1].map(optionOf) } : { ...group, options: group.options.map(optionOf) })
 
-// A felt Select with its label and hint, as /react's Select took them: options as {value, label,
+// A felt Select with its label and hint, as 0.x's Select took them: options as {value, label,
 // disabled} or [value, label], optional groups as {label, options} or [label, options], the label
 // above (stacked), to the left (inline) or for screen readers only (hidden), and variant="quiet"
 // and size="small" for toolbars. Values are strings. Built from Select's parts; compose those

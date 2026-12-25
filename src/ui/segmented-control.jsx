@@ -2,7 +2,7 @@ import { Radio } from "@base-ui/react/radio"
 import { RadioGroup } from "@base-ui/react/radio-group"
 import { cn } from "@/ui/cn"
 
-// Chooses between values, as /react's SegmentedControl draws it: a recessed track with a raised
+// Chooses between values, as 0.x's SegmentedControl draws it: a recessed track with a raised
 // key. It is a radio group, not tabs. size="small" is shorter over the same hit area.
 // options: [value, label] pairs.
 function SegmentedControl({ options, value, onValueChange, label, size, className }) {

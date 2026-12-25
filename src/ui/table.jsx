@@ -1,6 +1,6 @@
 import { cn } from "@/ui/cn"
 
-// From `shadcn add table` (base-nova, 4.23.0), restyled to Felt as /react's DataTable draws it: a
+// From `shadcn add table` (base-nova, 4.23.0), restyled to Felt as 0.x's DataTable draws it: a
 // raised panel that scrolls (a focusable, labelled region) around a native table, so it keeps
 // table semantics rather than an ARIA grid. busy marks the region while its rows are saving. Headers stick to the top; cells stay on one line,
 // and a column of long text opts into wrapping with whitespace-normal wrap-break-word.
