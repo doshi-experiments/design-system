@@ -243,10 +243,6 @@ cases.push(
       field: ['.ds-field', '[data-slot=field]'], label: ['.ds-field-label', '[data-slot=field-label]'], row: ['tbody tr', 'tbody tr']},
     old: <OldEditableTable data={rows} columns={oldColumns} getRowId={row => row.id} caption="Editable categories" label="Review items" />,
     new: <NewEditableTable data={rows} columns={newColumns} getRowId={row => row.id} caption="Editable categories" label="Review items" />},
-  // A checkbox column is as wide as its box, and the region says when it is saving.
-  {id: 'editable-table-ticks', ignore: {tick: ['font-variant-numeric']}, parts: {region: ['[role=region]', '[role=region]'], head: ['th:last-child', 'th:last-child'], cell: ['td:last-child', 'td:last-child'], tick: ['td:last-child input', 'td:last-child input']},
-    old: <OldEditableTable data={rows} columns={[...oldColumns, oldTick]} getRowId={row => row.id} label="Rows to skip" busy />,
-    new: <NewEditableTable data={rows} columns={[...newColumns, newTick]} getRowId={row => row.id} label="Rows to skip" busy />},
   {id: 'editable-table-empty', parts: {empty: ['td', 'td']},
     old: <OldEditableTable data={[]} columns={oldColumns} label="Review items" emptyMessage="Nothing to review." />,
     new: <NewEditableTable data={[]} columns={newColumns} label="Review items" emptyMessage="Nothing to review." />},
@@ -374,6 +370,11 @@ cases.push(
       <div className="text-caption font-semibold text-ink-secondary">How long you stay</div>
       <New.Slider className="col-start-1" value={10} min={1} max={30} onValueChange={plain} thumbProps={{'aria-label': 'How long you stay'}} />
       <div className="col-start-2 row-span-2 row-start-1" /></div>},
+  // A checkbox column is as wide as its box, and the region says when it is saving. Last, so it shifts
+  // no other case by a fraction of a pixel.
+  {id: 'editable-table-ticks', ignore: {tick: ['font-variant-numeric']}, parts: {region: ['[role=region]', '[role=region]'], head: ['th:last-child', 'th:last-child'], cell: ['td:last-child', 'td:last-child'], tick: ['td:last-child input', 'td:last-child input']},
+    old: <OldEditableTable data={rows} columns={[...oldColumns, oldTick]} getRowId={row => row.id} label="Rows to skip" busy />,
+    new: <NewEditableTable data={rows} columns={[...newColumns, newTick]} getRowId={row => row.id} label="Rows to skip" busy />},
 )
 
 // Combobox is new, so it has no /react counterpart; check-ui.mjs drives it instead.
