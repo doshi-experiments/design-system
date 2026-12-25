@@ -4,7 +4,7 @@ import { Table, TableBody, TableCaption, TableCell, TableEmpty, TableHead, Table
 
 // /react's EditableTable on /ui's Table: TanStack renders the rows; apps own the column
 // definitions, immutable fields, editing controls and persistence, and table.meta reaches every
-// cell. It ships as /ui/table because @tanstack/react-table is an optional peer dependency.
+// cell. A checkbox field stays as narrow as its box; other fields take 170px. It ships as /ui/table because @tanstack/react-table is an optional peer dependency.
 function EditableTable({ data, columns, getRowId, caption, label = "Editable table", emptyMessage = "No rows to show.", maxHeight, meta, className = "", onRowClick, rowClassName, busy = false }) {
   const table = useReactTable({ data, columns, getRowId, getCoreRowModel: getCoreRowModel(), meta })
   const rows = table.getRowModel().rows
@@ -12,8 +12,8 @@ function EditableTable({ data, columns, getRowId, caption, label = "Editable tab
     <Table
       label={label}
       maxHeight={maxHeight}
-      aria-busy={busy || undefined}
-      className={cn("[&_th]:align-middle [&_td]:align-middle [&_[data-slot=field]]:min-w-[170px] [&_[data-slot=field-label]:not(.sr-only)]:m-0", className)}
+      busy={busy}
+      className={cn("[&_th]:align-middle [&_td]:align-middle [&_[data-slot=field]:not([data-orientation=choice])]:min-w-[170px] [&_[data-slot=field-label]:not(.sr-only)]:m-0", className)}
     >
       {caption && <TableCaption>{caption}</TableCaption>}
       <TableHeader>

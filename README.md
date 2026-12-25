@@ -1,6 +1,6 @@
 # Doshi design system
 
-Version 0.16.0 keeps Felt, the one identity for the portfolio and every app: Host Grotesk, warm grey wool in light, charcoal in dark, and one signal, a raspberry-to-brick gradient under white text, with raised and stitched surfaces, pressed-in fields and a fibre texture. Global navigation underlines the current page; the labeled System / Light / Dark appearance control is unchanged. Tokens live in `src/tokens.js`; React components and their styles live in `src/react.js`, `src/table.js` and `src/components.css`. Static navigation lives in `src/site.js`. From 0.10.0 the same identity also ships for Tailwind CSS v4 (`tailwind.css`, generated from `src/tailwind-theme.js`) with components in shadcn's structure on Base UI (`src/ui/`, exported as `/ui`); see [the migration plan](docs/tailwind-migration.md). Generated assets must not be edited in consuming repos.
+Version 0.16.1 keeps Felt, the one identity for the portfolio and every app: Host Grotesk, warm grey wool in light, charcoal in dark, and one signal, a raspberry-to-brick gradient under white text, with raised and stitched surfaces, pressed-in fields and a fibre texture. Global navigation underlines the current page; the labeled System / Light / Dark appearance control is unchanged. Tokens live in `src/tokens.js`; React components and their styles live in `src/react.js`, `src/table.js` and `src/components.css`. Static navigation lives in `src/site.js`. From 0.10.0 the same identity also ships for Tailwind CSS v4 (`tailwind.css`, generated from `src/tailwind-theme.js`) with components in shadcn's structure on Base UI (`src/ui/`, exported as `/ui`); see [the migration plan](docs/tailwind-migration.md). Generated assets must not be edited in consuming repos.
 
 ```sh
 npm run build
@@ -611,6 +611,18 @@ completes `/ui`: every `/react` component now has a replacement, so both apps ca
   clears a date, and closes toasts by their action and close buttons: 62 cases and 5409
   checks in all. Popup parts match only visible elements, since Base UI can keep a closed
   popup mounted. `UI_ONLY=a,b` runs only the cases whose ids start with those prefixes.
+
+## Fixes for /ui's Dialog and EditableTable (0.16.1)
+
+Found moving Finance. Nothing else changes.
+
+- `Dialog`: a dialog opened with `open` and kept mounted while closed returned focus to whatever
+  had it when the page loaded. It now records the focused element each time it opens, as
+  `/react`'s `Dialog` did.
+- `/ui/table`'s `EditableTable`: a checkbox column took the 170px minimum meant for text and
+  select fields and squeezed the rest; and `busy` is on the labelled region again, not the inner
+  table. `Table` takes `busy` too.
+- `check-ui.mjs` covers all three. `UI_JOBS=4` runs its settings side by side on a local machine.
 
 ## SelectField, Textarea and NavTabs in /ui (0.16.0)
 

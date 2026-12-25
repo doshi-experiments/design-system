@@ -6,19 +6,28 @@ import { buttonVariants } from "@/ui/button"
 // From `shadcn add dialog` (base-nova, 4.23.0), restyled to Felt as /react's Dialog draws it: a
 // felt overlay card over a dimmed page. dismissible={false} keeps it open on Escape and outside
 // presses, for a decision that must be made. When it closes, focus returns to whatever had it
-// when it opened, including an app-driven open with no trigger.
+// when it opened, including an app-driven open with no trigger: `open` going true records it, so
+// a dialog the page keeps mounted while closed works too. Without `open`, the trigger gets it.
+const DialogOrigin = React.createContext(undefined)
 
 function Dialog({ dismissible = true, onOpenChange, ...props }) {
+  const origin = React.useRef(null)
+  const wasOpen = React.useRef(false)
+  const { open } = props
+  if (open && !wasOpen.current && typeof document !== "undefined") origin.current = document.activeElement
+  wasOpen.current = !!open
   return (
-    <DialogPrimitive.Root
-      data-slot="dialog"
-      disablePointerDismissal={!dismissible}
-      onOpenChange={(next, details) => {
-        if (!dismissible && !next && ["escape-key", "outside-press"].includes(details.reason)) { details.cancel(); return }
-        onOpenChange?.(next, details)
-      }}
-      {...props}
-    />
+    <DialogOrigin.Provider value={open === undefined ? undefined : origin}>
+      <DialogPrimitive.Root
+        data-slot="dialog"
+        disablePointerDismissal={!dismissible}
+        onOpenChange={(next, details) => {
+          if (!dismissible && !next && ["escape-key", "outside-press"].includes(details.reason)) { details.cancel(); return }
+          onOpenChange?.(next, details)
+        }}
+        {...props}
+      />
+    </DialogOrigin.Provider>
   )
 }
 
@@ -32,7 +41,7 @@ function DialogClose({ className, ...props }) {
 }
 
 function DialogContent({ className, children, initialFocus, finalFocus, ...props }) {
-  const [origin] = React.useState(() => (typeof document === "undefined" ? null : { current: document.activeElement }))
+  const origin = React.useContext(DialogOrigin)
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Backdrop data-slot="dialog-overlay" className="fixed inset-0 z-200 bg-[rgba(38,38,36,.5)]" />

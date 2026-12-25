@@ -723,8 +723,14 @@ function DropdownMenuSeparator({ className, ...props }) {
 import * as React4 from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { jsx as jsx16, jsxs as jsxs6 } from "react/jsx-runtime";
+var DialogOrigin = React4.createContext(void 0);
 function Dialog({ dismissible = true, onOpenChange, ...props }) {
-  return /* @__PURE__ */ jsx16(
+  const origin = React4.useRef(null);
+  const wasOpen = React4.useRef(false);
+  const { open } = props;
+  if (open && !wasOpen.current && typeof document !== "undefined") origin.current = document.activeElement;
+  wasOpen.current = !!open;
+  return /* @__PURE__ */ jsx16(DialogOrigin.Provider, { value: open === void 0 ? void 0 : origin, children: /* @__PURE__ */ jsx16(
     DialogPrimitive.Root,
     {
       "data-slot": "dialog",
@@ -738,7 +744,7 @@ function Dialog({ dismissible = true, onOpenChange, ...props }) {
       },
       ...props
     }
-  );
+  ) });
 }
 function DialogTrigger(props) {
   return /* @__PURE__ */ jsx16(DialogPrimitive.Trigger, { "data-slot": "dialog-trigger", ...props });
@@ -747,7 +753,7 @@ function DialogClose({ className, ...props }) {
   return /* @__PURE__ */ jsx16(DialogPrimitive.Close, { "data-slot": "dialog-close", className: cn(buttonVariants({ variant: "secondary" }), className), ...props });
 }
 function DialogContent({ className, children, initialFocus, finalFocus, ...props }) {
-  const [origin] = React4.useState(() => typeof document === "undefined" ? null : { current: document.activeElement });
+  const origin = React4.useContext(DialogOrigin);
   return /* @__PURE__ */ jsxs6(DialogPrimitive.Portal, { children: [
     /* @__PURE__ */ jsx16(DialogPrimitive.Backdrop, { "data-slot": "dialog-overlay", className: "fixed inset-0 z-200 bg-[rgba(38,38,36,.5)]" }),
     /* @__PURE__ */ jsx16(DialogPrimitive.Viewport, { "data-slot": "dialog-viewport", className: "fixed inset-0 z-201 grid place-items-center overflow-auto overscroll-contain box-border p-5 max-[380.98px]:p-3", children: /* @__PURE__ */ jsx16(
@@ -811,7 +817,7 @@ function ComboboxEmpty({ className, ...props }) {
 
 // src/ui/table.jsx
 import { jsx as jsx18 } from "react/jsx-runtime";
-function Table({ className, label = "Results table", maxHeight, containerClassName, ...props }) {
+function Table({ className, label = "Results table", maxHeight, containerClassName, busy = false, ...props }) {
   return /* @__PURE__ */ jsx18(
     "div",
     {
@@ -819,6 +825,7 @@ function Table({ className, label = "Results table", maxHeight, containerClassNa
       tabIndex: 0,
       role: "region",
       "aria-label": props["aria-label"] || label,
+      "aria-busy": busy || void 0,
       style: maxHeight ? { maxHeight } : void 0,
       className: cn(
         "max-w-full overflow-auto border-0 rounded-container bg-raised shadow-raised in-data-[slot=card]:rounded-control focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-focus",

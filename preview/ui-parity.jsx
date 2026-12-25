@@ -110,6 +110,8 @@ const cases = [
 ]
 
 const rows = [{id: 'first', description: 'Market', category: 'food'}, {id: 'second', description: 'Bus', category: 'travel'}]
+const oldTick = {accessorKey: 'skip', header: 'Skip', cell: ({row}) => <Old.CheckboxField hideLabel label={`Skip ${row.original.description}`} checked={false} onCheckedChange={plain} />}
+const newTick = {accessorKey: 'skip', header: 'Skip', cell: ({row}) => <New.Field orientation="choice"><New.FieldLabel variant="choice"><New.Checkbox checked={false} onCheckedChange={plain} /><span className="sr-only">{`Skip ${row.original.description}`}</span></New.FieldLabel></New.Field>}
 const oldColumns = [{accessorKey: 'description', header: 'Description'}, {accessorKey: 'category', header: 'Category',
   cell: ({row, getValue}) => <Old.SelectField label={`Category for ${row.original.description}`} hideLabel value={getValue()} options={options} onValueChange={plain} />}]
 const newColumns = [{accessorKey: 'description', header: 'Description'}, {accessorKey: 'category', header: 'Category',
@@ -138,6 +140,15 @@ function OldDialogCase({dismissible = true}) {
     <Old.Button onClick={() => setOpen(true)}>Open</Old.Button>
     <Old.Dialog open={open} onOpenChange={setOpen} dismissible={dismissible} title="Save these decisions?" description="Only the explicit save action submits the changes."
       actions={<Old.Button variant="primary" onClick={() => setOpen(false)}>Save decisions</Old.Button>}><p>Two items change category.</p></Old.Dialog>
+  </>
+}
+// Opened by the app, not a DialogTrigger, and kept mounted while closed.
+function AppDialogCase() {
+  const [open, setOpen] = React.useState(false)
+  return <>
+    <New.Button onClick={() => setOpen(true)}>Discard draft</New.Button>
+    <New.Dialog open={open} onOpenChange={setOpen}><New.DialogContent><New.DialogTitle>Discard this draft?</New.DialogTitle>
+      <New.DialogFooter><New.DialogClose>Keep it</New.DialogClose></New.DialogFooter></New.DialogContent></New.Dialog>
   </>
 }
 function NewDialogCase({dismissible = true}) {
@@ -232,6 +243,10 @@ cases.push(
       field: ['.ds-field', '[data-slot=field]'], label: ['.ds-field-label', '[data-slot=field-label]'], row: ['tbody tr', 'tbody tr']},
     old: <OldEditableTable data={rows} columns={oldColumns} getRowId={row => row.id} caption="Editable categories" label="Review items" />,
     new: <NewEditableTable data={rows} columns={newColumns} getRowId={row => row.id} caption="Editable categories" label="Review items" />},
+  // A checkbox column is as wide as its box, and the region says when it is saving.
+  {id: 'editable-table-ticks', ignore: {tick: ['font-variant-numeric']}, parts: {region: ['[role=region]', '[role=region]'], head: ['th:last-child', 'th:last-child'], cell: ['td:last-child', 'td:last-child'], tick: ['td:last-child input', 'td:last-child input']},
+    old: <OldEditableTable data={rows} columns={[...oldColumns, oldTick]} getRowId={row => row.id} label="Rows to skip" busy />,
+    new: <NewEditableTable data={rows} columns={[...newColumns, newTick]} getRowId={row => row.id} label="Rows to skip" busy />},
   {id: 'editable-table-empty', parts: {empty: ['td', 'td']},
     old: <OldEditableTable data={[]} columns={oldColumns} label="Review items" emptyMessage="Nothing to review." />,
     new: <NewEditableTable data={[]} columns={newColumns} label="Review items" emptyMessage="Nothing to review." />},
@@ -430,6 +445,7 @@ function Parity({set}) {
       {/* Last, so it shifts no compared case on the new page. */}
       {set === 'new' && <section className="parity-case"><h2>combobox</h2><ComboboxCase /></section>}
       {set === 'new' && <section className="parity-case"><h2>pickers</h2><PickerCase /></section>}
+      {set === 'new' && <section className="parity-case"><h2>app-opened dialog</h2><AppDialogCase /></section>}
     </main>
   )
 }
