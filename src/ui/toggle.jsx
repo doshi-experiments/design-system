@@ -2,7 +2,7 @@ import { Toggle as TogglePrimitive } from "@base-ui/react/toggle"
 import { cva } from "class-variance-authority"
 import { cn } from "@/ui/cn"
 
-// From `shadcn add toggle` (base-nova, 4.23.0), restyled to Felt as /react's ToggleButton draws
+// From `shadcn add toggle` (base-nova, 4.23.0), restyled to Felt as 0.x's ToggleButton draws
 // it: a pressed/unpressed status such as "Alarm on" / "Alarm off". Off is quiet; on presses in,
 // or carries its tone's tint. Always pass words: a tone is never shown as bare colour.
 const toggleVariants = cva(

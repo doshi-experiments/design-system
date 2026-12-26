@@ -1,6 +1,6 @@
 // The Button's Tailwind classes, shared by /ui's Button (through cva) and the ds-button utility
 // that scripts/tailwind.mjs writes into dist/tailwind.css for pages without React. Both draw
-// exactly what components.css's .ds-button draws; scripts/check-tailwind.mjs compares all three.
+// exactly what 0.x's .ds-button draws; scripts/check-tailwind.mjs compares all three.
 // Disabled states are written data-disabled:, which Base UI sets; the utility rewrites them to
 // :disabled for plain buttons.
 export const buttonClasses = {

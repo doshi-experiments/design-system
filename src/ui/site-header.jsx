@@ -2,7 +2,7 @@ import * as React from "react"
 import { cn } from "@/ui/cn"
 import { appearanceOptions, projectTitle, siteHeaderClasses as classes, siteLinks } from "../site-contract.js"
 
-// Felt's global header, as /react's SiteHeader and site.js's static header draw it (all three
+// Felt's global header, as 0.x's SiteHeader and site.js's static header draw it (all three
 // read siteHeaderClasses): Home and Experiments, the project's name, and the labelled
 // System / Light / Dark control. The current site's link is underlined in the signal.
 

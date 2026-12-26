@@ -1,6 +1,6 @@
 import { cn } from "@/ui/cn"
 
-// The frame TimeField and DateField share, as /react's pickers draw it: the label above
+// The frame TimeField and DateField share, as 0.x's pickers draw it: the label above
 // (stacked), to the left (inline) or for screen readers only (hidden), and a hint below. The
 // label is a span the trigger names itself by, since neither trigger is a form control.
 const inlineTriggerClasses = "w-auto min-w-[var(--ds-picker-min-width,128px)]"

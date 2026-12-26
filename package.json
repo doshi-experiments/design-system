@@ -1,6 +1,6 @@
 {
   "name": "@doshi-experiments/design-system",
-  "version": "0.16.1",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "files": [
@@ -12,15 +12,12 @@
     "./tokens.css": "./dist/tokens.css",
     "./theme": "./dist/theme.js",
     "./tokens.json": "./dist/tokens.json",
-    "./react": "./dist/react.js",
     "./ui": "./dist/ui.js",
     "./ui/table": "./dist/ui-table.js",
-    "./components.css": "./dist/components.css",
     "./tailwind.css": {
       "style": "./dist/tailwind.css",
       "default": "./dist/tailwind.css"
     },
-    "./table": "./dist/table.js",
     "./site": "./dist/site.js",
     "./prepaint.js": "./dist/prepaint.js",
     "./vite": "./dist/vite.js"

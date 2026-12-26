@@ -1,4 +1,4 @@
-// The small icons the pickers, menus, calendar and toasts draw, as /react draws them (16px grid, 14px).
+// The small icons the pickers, menus, calendar and toasts draw, as 0.x drew them (16px grid, 14px).
 const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" }
 
 function ChevronIcon(props) {
@@ -31,7 +31,7 @@ function CloseIcon(props) {
   return <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" {...props}><path d="M4 4l8 8M12 4l-8 8" {...stroke} /></svg>
 }
 
-// A round 32px icon button whose hit area stays the full target, as /react's small IconButton.
+// A round 32px icon button whose hit area stays the full target, as 0.x's small IconButton.
 const smallIconButtonClasses =
   "relative box-border inline-grid place-items-center flex-none size-8 p-0 border-0 rounded-[50%] bg-transparent text-ink cursor-pointer not-disabled:hover:bg-selection focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-focus disabled:cursor-not-allowed disabled:text-ink-disabled after:absolute after:left-1/2 after:top-1/2 after:size-target after:-translate-1/2 after:rounded-[50%]"
 

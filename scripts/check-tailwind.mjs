@@ -1,5 +1,5 @@
 // 0.10 parity check: the /ui Button on a Tailwind page, and the ds-button utility on a plain
-// <button> on a page with Tailwind alone, must draw exactly what /react's .ds-button draws on a
+// <button> on a page with Tailwind alone, must draw exactly what 0.x's .ds-button draws on a
 // page without Tailwind, at rest, hovered, pressed and focused, in light
 // and dark, at 390px and 1440px, at comfortable and game density. It compares computed styles
 // and pixels, and also checks that .ds-button is unchanged when components.css loads in
@@ -21,7 +21,7 @@ await mkdir(shots, {recursive: true});
 const types = {'.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.svg': 'image/svg+xml'};
 // /pure is a 0.9 page: tokens.css and components.css only. /tailwind is a migrating 0.10 page.
 // /html has Tailwind and Felt but no components.css, as a static page without React would.
-const stylesheets = {pure: '<link rel="stylesheet" href="/dist/tokens.css"><link rel="stylesheet" href="/dist/components.css">',
+const stylesheets = {pure: '<link rel="stylesheet" href="/dist/tokens.css"><link rel="stylesheet" href="/build/components.css">',
   tailwind: '<link rel="stylesheet" href="/build/tailwind.css">', html: '<link rel="stylesheet" href="/build/tailwind-html.css">'};
 const page = (kind, query) => {
   const styles = stylesheets[kind];

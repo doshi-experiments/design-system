@@ -6,7 +6,7 @@ import { buttonClasses } from "@/ui/button-classes"
 
 // From `shadcn add button` (base-nova, 4.23.0), restyled to Felt. It draws exactly what
 // .ds-button draws: a raised felt pill that presses in, the signal for primary, and a 44px
-// target (60px at game density). Variant and size names are the ones /react's Button takes.
+// target (60px at game density). Variant and size names are the ones 0.x's Button takes.
 // The classes live in button-classes.js, which also builds the ds-button utility.
 const buttonVariants = cva(buttonClasses.base, {
   variants: { variant: buttonClasses.variant, size: buttonClasses.size },

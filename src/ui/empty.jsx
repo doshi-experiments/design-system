@@ -1,6 +1,6 @@
 import { cn } from "@/ui/cn"
 
-// From `shadcn add empty` (base-nova, 4.23.0), restyled to Felt as /react's EmptyState draws it:
+// From `shadcn add empty` (base-nova, 4.23.0), restyled to Felt as 0.x's EmptyState draws it:
 // a heading, a line of explanation in a readable measure, and what to do next, aligned left.
 
 function Empty({ className, ...props }) {

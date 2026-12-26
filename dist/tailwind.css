@@ -164,7 +164,7 @@
 }
 
 /* Buttons and chips for pages without React: the same classes as /ui's Button, keyed on the
-   attributes /react's Button writes, so <button class="ds-button" data-variant="primary"> draws
+   attributes 0.x's Button wrote, so <button class="ds-button" data-variant="primary"> draws
    what <Button variant="primary"> draws. data-size takes small or icon. */
 @utility ds-button {
   @apply inline-flex items-center justify-center gap-2 min-h-control min-w-target rounded-pill border border-transparent px-5 py-2.5 font-semibold cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-focus motion-safe:transition-[translate,box-shadow,background-color] motion-safe:not-disabled:active:translate-y-px [&_svg]:pointer-events-none [&_svg]:shrink-0;

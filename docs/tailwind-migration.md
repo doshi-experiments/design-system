@@ -17,7 +17,9 @@ Mr. Shake, the calculator, experiments-landing and visualizations moved on 0.14.
 appearance, with a dark design for its felt faces; its stylesheets stay CSS over the shared tokens.
 household-tasks moves on 0.16.0, which adds the `SelectField`, `Textarea` and `NavTabs` it
 needed, and joins `rollout.json` (question 7, as recommended). Finance moves on 0.16.1, which fixes
-three faults its move found.
+three faults its move found. Every app has moved (25 December), so 1.0.0 removes the old
+classes, `/react`, `/table`, `components.css` and `legacy.css`; a frozen, unpublished copy stays
+in `tests/reference/` for the drawing checks.
 
 Every app moves onto Tailwind CSS v4, with React components that follow shadcn's
 structure on Base UI. Felt stays exactly as it is: same tokens, same surfaces, same

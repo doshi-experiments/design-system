@@ -4,7 +4,7 @@ import { buttonVariants } from "@/ui/button"
 import { ChevronIcon } from "@/ui/icons"
 import { menuClasses } from "@/ui/menu-classes"
 
-// From `shadcn add dropdown-menu` (base-nova, 4.23.0), restyled to Felt as /react's MenuButton
+// From `shadcn add dropdown-menu` (base-nova, 4.23.0), restyled to Felt as 0.x's MenuButton
 // draws it: a button with a chevron that stays pressed in while its felt menu is open.
 
 function DropdownMenu(props) {

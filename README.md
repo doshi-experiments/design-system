@@ -1,6 +1,6 @@
 # Doshi design system
 
-Version 0.16.1 keeps Felt, the one identity for the portfolio and every app: Host Grotesk, warm grey wool in light, charcoal in dark, and one signal, a raspberry-to-brick gradient under white text, with raised and stitched surfaces, pressed-in fields and a fibre texture. Global navigation underlines the current page; the labeled System / Light / Dark appearance control is unchanged. Tokens live in `src/tokens.js`; React components and their styles live in `src/react.js`, `src/table.js` and `src/components.css`. Static navigation lives in `src/site.js`. From 0.10.0 the same identity also ships for Tailwind CSS v4 (`tailwind.css`, generated from `src/tailwind-theme.js`) with components in shadcn's structure on Base UI (`src/ui/`, exported as `/ui`); see [the migration plan](docs/tailwind-migration.md). Generated assets must not be edited in consuming repos.
+Version 1.0.0 keeps Felt, the one identity for the portfolio and every app: Host Grotesk, warm grey wool in light, charcoal in dark, and one signal, a raspberry-to-brick gradient under white text, with raised and stitched surfaces, pressed-in fields and a fibre texture. Global navigation underlines the current page; the labeled System / Light / Dark appearance control is unchanged. Tokens live in `src/tokens.js`; React components are in shadcn's structure on Base UI, styled with Tailwind CSS v4 (`src/ui/`, exported as `/ui`), over a theme generated from `src/tailwind-theme.js` (`tailwind.css`). Static navigation lives in `src/site.js`. [The migration plan](docs/tailwind-migration.md) records how the apps moved here from 0.x's `ds-*` classes. Generated assets must not be edited in consuming repos.
 
 ```sh
 npm run build
@@ -15,38 +15,28 @@ Set `data-project` on the document root to `portfolio`, `experiments`, `visualiz
 
 The generated CSS and JavaScript exports have matching concrete values. Semantic tokens cover text, surfaces, status backgrounds/text/icons, actions and their states, focus, categorical chart colors, sequential ramps, spacing, type, radius, and motion. Every project ID resolves to the same palette. `action-gradient` is the signal fill, with white `action-text` on it, and `action-primary` is its solid midpoint for places a gradient cannot go; text in the signal colour uses `action-link`, which is also the focus colour. `surface-inset` colours fields and tracks, `stitch` the dashed inner seams, and `shadow-raised` / `shadow-pressed` the felt depth. Status colors retain their meaning across projects. Density is independent of identity. The locally hosted Host Grotesk variable font ships with its OFL notice and provenance.
 
-Light is wool `#E7E4DE` with raised `#F1EEE9`, inset `#DAD6CE` and ink `#262624`; dark is charcoal `#33322F` with raised `#3E3D39`, inset `#2B2A27` and chalk `#ECE9E3`. The signal is the gradient `#D2386B` to `#C8312F` (solid `#CD354D`), with `#A22826` (light) or `#E89D9C` (dark) for signal-coloured text. Buttons, keys and segments are pills; fields are 14px, surfaces 24px, dialogs 30px. Each page blends a fibre tile into its background; set `data-texture="off"` on the root to remove it. Local app navigation uses `.ds-tabs` / `.ds-tab` underline tabs. See [the visual and copy decisions](docs/identity.md) for the complete direction and rejected treatments.
+Light is wool `#E7E4DE` with raised `#F1EEE9`, inset `#DAD6CE` and ink `#262624`; dark is charcoal `#33322F` with raised `#3E3D39`, inset `#2B2A27` and chalk `#ECE9E3`. The signal is the gradient `#D2386B` to `#C8312F` (solid `#CD354D`), with `#A22826` (light) or `#E89D9C` (dark) for signal-coloured text. Buttons, keys and segments are pills; fields are 14px, surfaces 24px, dialogs 30px. Each page blends a fibre tile into its background; set `data-texture="off"` on the root to remove it. Local app navigation uses `NavTabs` underline tabs. See [the visual and copy decisions](docs/identity.md) for the complete direction and rejected treatments.
 
 ## Consumers
 
-React/bundled applications can install a release tarball produced by `npm pack` and import:
-
-```js
-import {resolveTokens} from '@doshi-experiments/design-system';
-import {Button, HelpPopover, SegmentedControl} from '@doshi-experiments/design-system/react';
-import '@doshi-experiments/design-system/tokens.css';
-import '@doshi-experiments/design-system/components.css';
-```
-
-Deprecated since 0.11.0, and removed at 1.0: `ToggleButton`, `Badge`, `Alert`, `Card`, `CardTitle`, `TextField`, `SelectField`, `CheckboxField`, `FieldGroup` and `NumericField`'s markup, with their `ds-*` classes. Use `/ui`'s `Toggle`, `Badge`, `Alert`, `Card`, `CardTitle`, `Field` with `Input`, `NativeSelect` or `Checkbox`, and `FieldSet` with `FieldGroup`. Deprecated since 0.12.0: `HelpPopover`, `RangeField`'s slider, `Select`, `MenuButton` and `Dialog`; use `/ui`'s `HelpPopover`, `Slider`, `Select`, `DropdownMenu` and `Dialog`. Deprecated since 0.13.0: `DataTable`, `EmptyState` and `/table`'s `EditableTable`; use `/ui`'s `Table` and `Empty`, and `/ui/table`'s `EditableTable`. Deprecated since 0.14.0: `SiteHeader`, `AppearanceControl`, `Disclosure`, `NumberStepper`, `SegmentedControl`, `Metric`, `DataRow`, `PageHeader`, `NumericField` and `RangeField`; use `/ui`'s. Deprecated since 0.15.0: `AppShell`, `WorkflowSteps`, `FileUpload`, `DateField`, `TimeField`, `toast` and `ToastProvider`; use `/ui`'s. Deprecated since 0.16.0: `/react`'s `Select` (use `/ui`'s `SelectField`, or compose `Select`'s parts), `.ds-text-input` on a textarea (use `Textarea`) and `.ds-tabs`/`.ds-tab` (use `NavTabs`/`NavTab`). With 0.15 every `/react` component has a `/ui` replacement.
-
-React consumers also install React, React DOM and `@base-ui/react`. They are optional peer dependencies so static consumers need none of them. `Button` preserves native disabled semantics and locks during loading. `HelpPopover` uses Base UI focus/dismissal behavior and a portaled, fixed positioner. These are app-owned initial recipes over the Base UI foundation selected for shadcn; this release does not claim to contain the full shadcn component catalogue.
-
-### Tailwind CSS v4 (0.10.0)
-
-An app with a Tailwind CSS v4 build imports Felt's theme after Tailwind, and keeps `components.css` in a layer while it still uses `ds-*` classes, so utilities can override them:
+An app installs a release tarball produced by `npm pack`, and needs a Tailwind CSS v4 build. It imports Felt's theme after Tailwind, and components from `/ui`:
 
 ```css
 @import "tailwindcss";
 @import "@doshi-experiments/design-system/tailwind.css";
-@import "@doshi-experiments/design-system/components.css" layer(components);
 ```
 
 ```js
+import {resolveTokens} from '@doshi-experiments/design-system';
 import {Button, Card, CardTitle, Field, FieldLabel, Input, cn} from '@doshi-experiments/design-system/ui';
+import {EditableTable} from '@doshi-experiments/design-system/ui/table';
 ```
 
-`/ui` holds `Button`; `Toggle`; `Badge`; `Alert` with `AlertTitle`, `AlertDescription` and `AlertAction`; `Card` with `CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent` and `CardFooter`; the field family, `Field`, `FieldLabel`, `FieldHeading`, `FieldDescription`, `FieldError`, `FieldSet`, `FieldLegend` and `FieldGroup`; `Input`; `InputGroup` with `InputGroupInput` and `InputGroupAddon`; `NativeSelect`; and `Checkbox`. Each draws what the `/react` component it replaces draws, which `scripts/check-ui.mjs` checks part by part. A text field is composed rather than configured:
+React consumers also install React, React DOM and `@base-ui/react`. They are optional peer dependencies so static consumers need none of them. `Button` preserves native disabled semantics and locks during loading. `HelpPopover` uses Base UI focus/dismissal behavior and a portaled, fixed positioner. These are app-owned initial recipes over the Base UI foundation selected for shadcn; this release does not claim to contain the full shadcn component catalogue.
+
+### Components and the theme
+
+`/ui` holds `Button`; `Toggle`; `Badge`; `Alert` with `AlertTitle`, `AlertDescription` and `AlertAction`; `Card` with `CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent` and `CardFooter`; the field family, `Field`, `FieldLabel`, `FieldHeading`, `FieldDescription`, `FieldError`, `FieldSet`, `FieldLegend` and `FieldGroup`; `Input`; `InputGroup` with `InputGroupInput` and `InputGroupAddon`; `NativeSelect`; and `Checkbox`. `scripts/check-ui.mjs` checks each against a frozen copy of 0.x (`tests/reference/`), part by part, so Felt can't change by accident. A text field is composed rather than configured:
 
 ```jsx
 <Field>
@@ -63,7 +53,7 @@ A numeric field puts `FieldLabel variant="heading"` in a `FieldHeading` and its 
 
 `tailwind.css` brings `tokens.css` with it and declares `@source "./ui.js"`, so the shared components' classes are generated without any app config. Its theme points every utility at the `--ds-*` tokens (`bg-raised`, `text-ink`, `text-caption`, `rounded-pill`, `shadow-raised`, `min-h-target`, `p-panel`, `max-w-measure`), so colours switch with `data-theme` and sizes with `data-density` without a `dark:` variant. Tailwind's default palette, type sizes, radii and shadows are cleared: shadcn's `bg-primary` or `text-sm` generate nothing. Felt's surfaces are utilities: `raised`, `pressed`, `stitched` (on a positioned element), `stitch-rule`, `fibre`, the `signal` fill (with `hover:signal-hover` and `active:signal-pressed`), `signal-solid`, `accent-signal`, `action-link` for signal-coloured text, and `tone-success|warning|error|info` pairs. There is deliberately no signal or status text colour. Variants: `dark:` (for what differs by more than colour, such as the fibre) and `comfortable:`, `compact:` and `game:` for the root's density. Breakpoints are Felt's, not Tailwind's: `xs` 380px, `sm` 640px, `md` 800px, `lg` 1024px and `xl` 1240px (`2xl` is gone). `cn()` merges classes with tailwind-merge taught Felt's names.
 
-A page without React uses the `ds-button` and `ds-chip` utilities, which draw what `/ui`'s `Button` and `.ds-chip-link` draw and are generated only where a page names them. The button reads the attributes `/react` writes, and its disabled look follows `:disabled`:
+A page without React uses the `ds-button` and `ds-chip` utilities, a button that looks like `/ui`'s `Button` and a pressed pill, which are generated only where a page names them. The button reads `data-variant` and `data-size`, and its disabled look follows `:disabled`:
 
 ```html
 <button class="ds-button" data-variant="primary">Save changes</button>
@@ -79,7 +69,7 @@ import {prepaint} from '@doshi-experiments/design-system/vite';
 export default defineConfig({plugins: [tailwindcss(), prepaint()]});
 ```
 
-`node scripts/ds-usage.mjs <checkout>…` counts the `ds-*` classes and `/react` imports an app still has; each migration PR reports it. `/ui` components need React 18.3 or 19 and `@base-ui/react`; `tailwindcss` 4.3 is an optional peer dependency.
+`node scripts/ds-usage.mjs <checkout>…` counts the 0.x `ds-*` classes and removed imports a checkout still has; zero means it can take 1.0. `/ui` components need React 18.3 or 19 and `@base-ui/react`; `tailwindcss` 4.3 is an optional peer dependency.
 
 Every consumer is upgraded centrally. With clean checkouts of every consumer in a rollout workspace (named as in `rollout.json`), prepare and then apply an upgrade:
 
@@ -91,9 +81,7 @@ npm run rollout -- --workspace /path/to/design-system-rollout --apply
 
 The command writes each consumer's tarball and lockfile entry. It changes nothing else; commit each consumer as its own pull request. It does not commit, push or deploy.
 
-Load `tokens.css`, optional `legacy.css`, and then `components.css`. The compatibility layer maps existing site names onto semantic tokens; it does not resize every button, select, or arbitrary surface. Shared component classes own their dimensions and states. `release.json` records the version and SHA-256 hashes. Commit that snapshot with the consuming app; independent deployments do not depend on this directory, a CDN, or a sibling checkout. To upgrade, rebuild one release and sync it to each repo in separate reviewable changes. Do not hand-edit snapshots.
-
-From the Tailwind migration on, a consumer with a build step installs only the committed tarball, which `npm ci` checks against its lockfile, and takes fonts, fibre tiles and `prepaint.js` from it: the calculator, Mr. Shake, experiments-landing, visualizations and the portfolio do, and the others follow as they migrate. The portfolio's archived versions keep the snapshots they shipped with. Finance also installs only the tarball. The household Tasks app is not in `rollout.json`; it builds the tarball into its own `frontend/vendor/` and does not commit it. A future package registry can replace that file dependency without changing imports. Npm publishing is disabled; this release uses committed snapshots and tarballs.
+A consumer installs only the committed tarball, which `npm ci` checks against its lockfile, and takes fonts, fibre tiles and `prepaint.js` from it and never edits it. The portfolio's archived versions keep the snapshots they shipped with. The household Tasks app is not in `rollout.json`; it builds the tarball into its own `frontend/vendor/` and does not commit it. A future package registry can replace that file dependency without changing imports. Npm publishing is disabled; releases are committed tarballs.
 
 ## Appearance
 
@@ -102,7 +90,7 @@ Load `prepaint.js` synchronously in the document head before styles or inject th
 Sites can set `data-appearance-default="dark"` on the root to choose the initial appearance for visitors without a saved preference. Both prepaint and the controller honor this fallback without persisting it; an explicit System, Light, or Dark preference always takes precedence. Omitting the attribute retains System as the default.
 
 ```jsx
-import {SiteHeader} from '@doshi-experiments/design-system/react';
+import {SiteHeader} from '@doshi-experiments/design-system/ui';
 import {createAppearanceController} from '@doshi-experiments/design-system/theme';
 
 const controller = createAppearanceController();
@@ -113,10 +101,10 @@ const controller = createAppearanceController();
 
 `SiteHeader` always shows Home and Experiments links. Keep local app navigation below it; private Finance is not advertised by the public header. `AppearanceControl` is also exported separately with `value` and `onValueChange` props. Both use a native select with the visible label “Appearance” and System, Light, Dark options. There is no unlabeled icon switch.
 
-Static sites use equivalent lightweight behavior:
+A page without React mounts the same header. It is drawn by utilities, so the page's stylesheet imports `tailwind.css`:
 
 ```js
-import {mountSiteHeader} from './design-system/site.js';
+import {mountSiteHeader} from '@doshi-experiments/design-system/site';
 const header = mountSiteHeader(document.querySelector('#family-header'), {
   project: 'visualizations',
 });
@@ -156,7 +144,8 @@ MIT, see [LICENSE](LICENSE). The exception: the Host Grotesk font files in `src/
 ## Release history
 
 The sections below record each release in order. The current palette and type are
-in [docs/identity.md](docs/identity.md); the newest release is at the end.
+in [docs/identity.md](docs/identity.md). Releases before 1.0 describe `/react`, `/table`,
+`components.css`, `legacy.css` and `ds-*` classes, which 1.0 removed.
 
 ## Calculator components (0.2.0)
 
@@ -645,3 +634,33 @@ locally. 0.16 adds them, each drawn exactly as what it replaces.
 - `rollout.json` registers household-tasks (`packageDirectory: frontend`, `tarballDirectory:
   vendor`): rollout writes its tarball there without committing it, and the lockfile change is
   what gets committed.
+
+## Only Tailwind (1.0.0)
+
+Every app has moved to `/ui`, so the 0.x system is gone. Nothing in `/ui`, the theme or the
+tokens draws differently.
+
+- Removed: the `/react`, `/table` and `components.css` exports, `legacy.css`, and every `ds-*`
+  class except the `ds-button` and `ds-chip` utilities. The `--ds-*` custom properties stay.
+- The static header no longer writes its `ds-site-*` and `ds-appearance*` classes; it carries
+  `data-slot="site-header"` and `data-slot="appearance"`, as `/ui`'s does. A page that mounts it
+  needs `tailwind.css`.
+- `tests/reference/` keeps 0.x's components and stylesheet, frozen and unpublished.
+  `check-ui.mjs` and `check-tailwind.mjs` still compare `/ui` with them, so a change to how Felt
+  looks has to be deliberate. `check-components.mjs` now drives `/ui` (`preview/component-lab.jsx`).
+- `ds-usage.mjs` also reports imports of `/table`, `components.css` and `legacy.css`. All seven
+  consumers read zero.
+
+| 0.x | 1.0 (`/ui`) |
+| --- | --- |
+| `ToggleButton`, `IconButton`, `MenuButton` | `Toggle`, `Button size="icon"`, `DropdownMenu` |
+| `TextField`, `CheckboxField`, `NumericField` | `Field` with `Input` or `Checkbox`, `NumericField` |
+| `SelectField` (native) | `Field` with `NativeSelect` |
+| `Select` (listbox) | `SelectField`, or `Select`'s parts |
+| `FieldGroup` | `FieldSet` with `FieldGroup` |
+| `DataTable`, `/table`'s `EditableTable` | `Table`, `/ui/table`'s `EditableTable` |
+| `EmptyState` | `Empty` |
+| `.ds-tabs`, `.ds-chip-link` | `NavTabs`, the `ds-chip` utility |
+
+Everything else kept its name. `Card`, `Alert`, `Dialog` and `Disclosure` are composed from parts
+(`DialogContent`, `DialogTitle` and so on) rather than configured with props.

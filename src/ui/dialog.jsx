@@ -3,7 +3,7 @@ import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 import { cn } from "@/ui/cn"
 import { buttonVariants } from "@/ui/button"
 
-// From `shadcn add dialog` (base-nova, 4.23.0), restyled to Felt as /react's Dialog draws it: a
+// From `shadcn add dialog` (base-nova, 4.23.0), restyled to Felt as 0.x's Dialog draws it: a
 // felt overlay card over a dimmed page. dismissible={false} keeps it open on Escape and outside
 // presses, for a decision that must be made. When it closes, focus returns to whatever had it
 // when it opened, including an app-driven open with no trigger: `open` going true records it, so

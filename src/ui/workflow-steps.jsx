@@ -1,6 +1,6 @@
 import { cn } from "@/ui/cn"
 
-// Numbered steps of a workflow, as /react's WorkflowSteps draws them: raised tiles in a row that
+// Numbered steps of a workflow, as 0.x's WorkflowSteps draws them: raised tiles in a row that
 // wraps, the current one outlined in the signal-text colour with a signal number, and finished
 // ones with a success number. With onValueChange each step is a button that moves there.
 function WorkflowSteps({ steps, value, onValueChange, label = "Progress", className }) {

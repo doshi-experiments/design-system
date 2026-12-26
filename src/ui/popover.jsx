@@ -3,7 +3,7 @@ import { Popover as PopoverPrimitive } from "@base-ui/react/popover"
 import { cn } from "@/ui/cn"
 import { buttonVariants } from "@/ui/button"
 
-// From `shadcn add popover` (base-nova, 4.23.0), restyled to Felt as /react's HelpPopover draws
+// From `shadcn add popover` (base-nova, 4.23.0), restyled to Felt as 0.x's HelpPopover draws
 // its popup: a felt overlay card, fixed-positioned so it escapes scrolling and clipping parents.
 
 function Popover(props) {
