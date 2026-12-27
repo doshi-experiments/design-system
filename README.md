@@ -1,6 +1,6 @@
 # Doshi design system
 
-Version 1.0.0 keeps Felt, the one identity for the portfolio and every app: Host Grotesk, warm grey wool in light, charcoal in dark, and one signal, a raspberry-to-brick gradient under white text, with raised and stitched surfaces, pressed-in fields and a fibre texture. Global navigation underlines the current page; the labeled System / Light / Dark appearance control is unchanged. Tokens live in `src/tokens.js`; React components are in shadcn's structure on Base UI, styled with Tailwind CSS v4 (`src/ui/`, exported as `/ui`), over a theme generated from `src/tailwind-theme.js` (`tailwind.css`). Static navigation lives in `src/site.js`. [The migration plan](docs/tailwind-migration.md) records how the apps moved here from 0.x's `ds-*` classes. Generated assets must not be edited in consuming repos.
+Version 1.0.1 keeps Felt, the one identity for the portfolio and every app: Host Grotesk, warm grey wool in light, charcoal in dark, and one signal, a raspberry-to-brick gradient under white text, with raised and stitched surfaces, pressed-in fields and a fibre texture. Global navigation underlines the current page; the labeled System / Light / Dark appearance control is unchanged. Tokens live in `src/tokens.js`; React components are in shadcn's structure on Base UI, styled with Tailwind CSS v4 (`src/ui/`, exported as `/ui`), over a theme generated from `src/tailwind-theme.js` (`tailwind.css`). Static navigation lives in `src/site.js`. [The migration plan](docs/tailwind-migration.md) records how the apps moved here from 0.x's `ds-*` classes. Generated assets must not be edited in consuming repos.
 
 ```sh
 npm run build
@@ -664,3 +664,12 @@ tokens draws differently.
 
 Everything else kept its name. `Card`, `Alert`, `Dialog` and `Disclosure` are composed from parts
 (`DialogContent`, `DialogTitle` and so on) rather than configured with props.
+
+## Dialogs opened from a menu or picker (1.0.1)
+
+Found moving household-tasks. Nothing is drawn differently.
+
+- `Dialog`: opened from a `DropdownMenu` item or a `Select` option, it recorded that item as the
+  place to return focus to. The item goes away with its popup, so closing the dialog dropped
+  focus to the page body. It now returns to the button that opened the menu or picker.
+- `check-components.mjs` opens a dialog from each, by keyboard and by mouse.

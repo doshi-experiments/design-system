@@ -56,6 +56,18 @@ const columns = [
   {id: 'skip', header: 'Skip', cell: ({row, table}) => <Tick label={`Skip ${row.original.description}`} hideLabel checked={!!row.original.skip} onCheckedChange={skip => table.options.meta.update(row.id, {skip})} />},
 ]
 
+// Dialogs opened from inside another popup, kept mounted while closed as an app's are.
+function PopupDialogs() {
+  const [open, setOpen] = React.useState(''), [store, setStore] = React.useState('one')
+  const close = next => { if (!next) setOpen('') }
+  const dialog = (id, title) => <Dialog open={open === id} onOpenChange={close}><DialogContent><DialogTitle>{title}</DialogTitle><DialogFooter><DialogClose>Cancel</DialogClose></DialogFooter></DialogContent></Dialog>
+  return <div className="flex flex-wrap items-end gap-3">
+    <DropdownMenu><DropdownMenuTrigger>Postpone</DropdownMenuTrigger><DropdownMenuContent><DropdownMenuItem>Tomorrow</DropdownMenuItem><DropdownMenuItem onClick={() => setOpen('date')}>Another date…</DropdownMenuItem></DropdownMenuContent></DropdownMenu>
+    <SelectField label="Shop" value={store} onValueChange={value => value === 'new' ? setOpen('shop') : setStore(value)} options={[{value: 'one', label: 'Shop one'}, {value: 'new', label: 'New shop…'}]} />
+    {dialog('date', 'Postpone until')}{dialog('shop', 'New shop')}
+  </div>
+}
+
 function Lab() {
   const [controller] = React.useState(() => createAppearanceController())
   const [appearance, setAppearance] = React.useState(controller.getPreference())
@@ -95,6 +107,7 @@ function Lab() {
             <DialogFooter><DialogClose>Cancel</DialogClose><Button variant="primary" onClick={() => setOpen(false)}>Save decisions</Button></DialogFooter>
           </DialogContent>
         </Dialog>
+        <PopupDialogs />
         <Empty><EmptyTitle>All caught up</EmptyTitle><EmptyDescription>No other items need review.</EmptyDescription></Empty>
       </div>
     </AppShell>
