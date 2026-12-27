@@ -10,11 +10,23 @@ import { buttonVariants } from "@/ui/button"
 // a dialog the page keeps mounted while closed works too. Without `open`, the trigger gets it.
 const DialogOrigin = React.createContext(undefined)
 
+// What has focus now. An item in a menu or picker goes away with its popup, so for one of those
+// it is the button that opened the popup (the outermost, from a submenu).
+function currentFocus() {
+  let element = document.activeElement
+  for (let popup; (popup = element?.closest('[role="menu"], [role="listbox"]'));) {
+    const trigger = popup.id && document.querySelector(`[aria-controls="${CSS.escape(popup.id)}"]`)
+    if (!trigger || popup.contains(trigger)) break
+    element = trigger
+  }
+  return element
+}
+
 function Dialog({ dismissible = true, onOpenChange, ...props }) {
   const origin = React.useRef(null)
   const wasOpen = React.useRef(false)
   const { open } = props
-  if (open && !wasOpen.current && typeof document !== "undefined") origin.current = document.activeElement
+  if (open && !wasOpen.current && typeof document !== "undefined") origin.current = currentFocus()
   wasOpen.current = !!open
   return (
     <DialogOrigin.Provider value={open === undefined ? undefined : origin}>

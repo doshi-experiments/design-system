@@ -724,11 +724,20 @@ import * as React4 from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { jsx as jsx16, jsxs as jsxs6 } from "react/jsx-runtime";
 var DialogOrigin = React4.createContext(void 0);
+function currentFocus() {
+  let element = document.activeElement;
+  for (let popup; popup = element?.closest('[role="menu"], [role="listbox"]'); ) {
+    const trigger = popup.id && document.querySelector(`[aria-controls="${CSS.escape(popup.id)}"]`);
+    if (!trigger || popup.contains(trigger)) break;
+    element = trigger;
+  }
+  return element;
+}
 function Dialog({ dismissible = true, onOpenChange, ...props }) {
   const origin = React4.useRef(null);
   const wasOpen = React4.useRef(false);
   const { open } = props;
-  if (open && !wasOpen.current && typeof document !== "undefined") origin.current = document.activeElement;
+  if (open && !wasOpen.current && typeof document !== "undefined") origin.current = currentFocus();
   wasOpen.current = !!open;
   return /* @__PURE__ */ jsx16(DialogOrigin.Provider, { value: open === void 0 ? void 0 : origin, children: /* @__PURE__ */ jsx16(
     DialogPrimitive.Root,
