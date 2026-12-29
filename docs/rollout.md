@@ -8,7 +8,7 @@ interaction logic remain in their own repositories.
 
 `rollout.json` records all seven consumers and their package/snapshot locations. The
 rollout command builds and packs the source once, copies the same release to every
-selected checkout, updates npm dependencies and lockfiles, and replaces explicit
+selected checkout, updates npm dependencies and lockfile entries, and replaces explicit
 Docker tarball references. Finance uses its nested `ingest/frontend/vendor/` folder
 so its existing `./ingest` Docker build context can include the dependency.
 
@@ -51,7 +51,7 @@ revertible through its ordinary git release process.
 npm run rollout -- --only finance --apply
 npm run rollout -- --only rent-vs-buy-calculator,mr-shake --apply
 
-# Use only locally cached npm metadata when resolving the new lockfiles.
+# Use only locally cached npm metadata if npm has to resolve a lockfile.
 npm run rollout -- --only finance --apply --offline
 ```
 
@@ -61,8 +61,13 @@ version downgrades are rejected. The default requires clean working trees. For a
 intentional update during development, `--allow-dirty` explicitly permits existing
 changes; the tool preserves those pre-existing contents if its own update fails.
 
-Applying a release builds `dist/` in the shared source and resolves npm lockfiles
-with lifecycle scripts disabled. Npm may read its configured registry unless
+Applying a release builds `dist/` in the shared source and edits only the design
+system's own values in each `package-lock.json`. If the release's dependencies or other
+manifest fields differ from the locked entry, or the consumer's `package.json` and
+lockfile already disagree, npm resolves the lockfile instead, with lifecycle scripts
+disabled, and the command prints a warning. Check that consumer with
+`npx -y npm@10.9.2 ci` before committing: npm 11 can write a lockfile npm 10 rejects.
+When npm resolves a lockfile it may read its configured registry unless
 `--offline` is used. If packing, resolution, or file updates fail, modified consumer
 files are restored to their exact prior contents; npm's cache and the generated
 shared `dist/` are not rolled back. Inspect the reported error and git diff before

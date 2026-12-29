@@ -1,6 +1,6 @@
 # Doshi design system
 
-Version 1.0.1 keeps Felt, the one identity for the portfolio and every app: Host Grotesk, warm grey wool in light, charcoal in dark, and one signal, a raspberry-to-brick gradient under white text, with raised and stitched surfaces, pressed-in fields and a fibre texture. Global navigation underlines the current page; the labeled System / Light / Dark appearance control is unchanged. Tokens live in `src/tokens.js`; React components are in shadcn's structure on Base UI, styled with Tailwind CSS v4 (`src/ui/`, exported as `/ui`), over a theme generated from `src/tailwind-theme.js` (`tailwind.css`). Static navigation lives in `src/site.js`. [The migration plan](docs/tailwind-migration.md) records how the apps moved here from 0.x's `ds-*` classes. Generated assets must not be edited in consuming repos.
+Version 1.0.2 keeps Felt, the one identity for the portfolio and every app: Host Grotesk, warm grey wool in light, charcoal in dark, and one signal, a raspberry-to-brick gradient under white text, with raised and stitched surfaces, pressed-in fields and a fibre texture. Global navigation underlines the current page; the labeled System / Light / Dark appearance control is unchanged. Tokens live in `src/tokens.js`; React components are in shadcn's structure on Base UI, styled with Tailwind CSS v4 (`src/ui/`, exported as `/ui`), over a theme generated from `src/tailwind-theme.js` (`tailwind.css`). Static navigation lives in `src/site.js`. [The migration plan](docs/tailwind-migration.md) records how the apps moved here from 0.x's `ds-*` classes. Generated assets must not be edited in consuming repos.
 
 ```sh
 npm run build
@@ -79,9 +79,15 @@ npm run rollout -- --workspace /path/to/design-system-rollout --apply
 # Narrow it: --only portfolio-landing,mr-shake
 ```
 
-The command writes each consumer's tarball and lockfile entry. It changes nothing else; commit each consumer as its own pull request. It does not commit, push or deploy.
+The command writes each consumer's tarball, its `package.json` dependency and its lockfile entry, plus any file listed under `references`. It changes nothing else; commit each consumer as its own pull request. It does not commit, push or deploy.
 
-A consumer installs only the committed tarball, which `npm ci` checks against its lockfile, and takes fonts, fibre tiles and `prepaint.js` from it and never edits it. The portfolio's archived versions keep the snapshots they shipped with. The household Tasks app is not in `rollout.json`; it builds the tarball into its own `frontend/vendor/` and does not commit it. A future package registry can replace that file dependency without changing imports. Npm publishing is disabled; releases are committed tarballs.
+In `package-lock.json` it edits only the design system's own values: the dependency's path, and the entry's `version`, `resolved` and `integrity`. Every other byte stays as it was. That holds while the release's `dependencies`, `peerDependencies`, `engines` and other manifest fields match the locked entry. When they differ, npm has to resolve the tree again, so the command runs `npm install --package-lock-only` and prints a warning. npm 11 can write a lockfile that npm 10 rejects, and the sites build with npm 10, so check that consumer before committing:
+
+```sh
+npx -y npm@10.9.2 ci
+```
+
+A consumer installs only the committed tarball, which `npm ci` checks against its lockfile, and takes fonts, fibre tiles and `prepaint.js` from it and never edits it. The portfolio's archived versions keep the snapshots they shipped with. The household Tasks app keeps its tarball in `frontend/vendor/` and does not commit it. A future package registry can replace that file dependency without changing imports. Npm publishing is disabled; releases are committed tarballs.
 
 ## Appearance
 
@@ -673,3 +679,14 @@ Found moving household-tasks. Nothing is drawn differently.
   place to return focus to. The item goes away with its popup, so closing the dialog dropped
   focus to the page body. It now returns to the button that opened the menu or picker.
 - `check-components.mjs` opens a dialog from each, by keyboard and by mouse.
+
+## Lockfiles edited in place (1.0.2)
+
+Tooling only; `dist/` is the same as 1.0.1. The version moves because this README ships in the
+tarball, and a used version never gets different contents.
+
+- `npm run rollout -- --apply` edits the design system's own values in a consumer's
+  `package-lock.json` instead of having the local npm rewrite the file. npm 11 dropped nested
+  `@emnapi/*` entries and toggled `peer` flags, and `npm ci` on npm 10 then failed.
+- When a release changes its dependencies or other manifest fields, npm still resolves the
+  lockfile, and the command warns to check it with `npx -y npm@10.9.2 ci`.
