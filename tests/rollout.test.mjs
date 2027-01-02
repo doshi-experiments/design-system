@@ -201,3 +201,99 @@ test('CLI arguments and version ordering fail clearly', () => {
   assert.equal(compareVersions('1.0.0', '1.0.0'), 0);
   assert.throws(() => compareVersions('1.0.0-beta', '1.0.0'), /stable/);
 });
+
+// A lockfile npm 11 would rewrite: nested optional entries, `peer` flags, tabs,
+// an inline array and no final newline.
+async function crowdLock(f, {appPackage = f.appPackage, edit = () => {}} = {}) {
+  const path = resolve(appPackage, 'package-lock.json');
+  const lock = JSON.parse(await readFile(path));
+  const own = lock.packages[`node_modules/${packageName}`];
+  delete lock.packages[`node_modules/${packageName}`];
+  Object.assign(lock.packages, {
+    'node_modules/@example/oxide-wasm': {version: '4.0.0', resolved: 'https://registry.example.invalid/oxide-wasm.tgz', integrity: own.integrity, cpu: ['wasm32'], dev: true, optional: true, bundleDependencies: ['@emnapi/core']},
+    'node_modules/@example/oxide-wasm/node_modules/@emnapi/core': {version: '1.0.0', dev: true, inBundle: true, optional: true},
+    [`node_modules/${packageName}`]: own,
+    'node_modules/zed': {version: own.version, resolved: 'https://registry.example.invalid/zed.tgz', integrity: own.integrity, peer: true, funding: 'A "quoted" \\\\ {brace'},
+  });
+  edit(lock);
+  const text = JSON.stringify(lock, null, '\t').replace(/\[\s+"wasm32"\s+\]/, '[ "wasm32" ]');
+  await writeFile(path, text);
+  return {path, text, own};
+}
+const integrity = bytes => `sha512-${createHash('sha512').update(bytes).digest('base64')}`;
+// Replace the consumer's own values, each found by its position after the entry's key.
+function expectedLock(text, own, next) {
+  const at = text.indexOf(`"node_modules/${packageName}"`);
+  const head = text.slice(0, at).replaceAll(own.resolved, next.resolved);
+  let tail = text.slice(at);
+  for (const key of ['version', 'resolved', 'integrity']) tail = tail.replace(`"${key}": "${own[key]}"`, `"${key}": "${next[key]}"`);
+  return head + tail;
+}
+
+test('unchanged metadata edits only the design system entry, leaving every other byte alone', async t => {
+  const f = await fixture(t);
+  const {path, text, own} = await crowdLock(f);
+  const {warnings} = await applyRollout(await planRollout({...f.options, allowDirty: true}), {offline: true});
+  assert.deepEqual(warnings, []);
+  const resolved = 'file:vendor/doshi-experiments-design-system-0.2.0.tgz';
+  const tarball = await readFile(resolve(f.appPackage, resolved.slice(5)));
+  const after = await readFile(path, 'utf8');
+  assert.equal(after, expectedLock(text, own, {version: '0.2.0', resolved, integrity: integrity(tarball)}));
+  const changed = after.split('\n').filter((line, index) => line !== text.split('\n')[index]);
+  assert.equal(changed.length, 4, 'the root spec, version, resolved and integrity');
+});
+
+test('a tarball beside package.json, a dev dependency and lockfile version 2 are edited in place', async t => {
+  const f = await fixture(t);
+  const root = f.appPackage, old = 'doshi-experiments-design-system-0.1.0.tgz', next = 'doshi-experiments-design-system-0.2.0.tgz';
+  await writeFile(resolve(root, old), await readFile(resolve(root, 'vendor', old)));
+  const pkg = JSON.parse(await readFile(resolve(root, 'package.json')));
+  delete pkg.dependencies;
+  pkg.devDependencies = {[packageName]: `file:${old}`};
+  await json(resolve(root, 'package.json'), pkg);
+  const {path} = await crowdLock(f, {edit: lock => {
+    const own = lock.packages[`node_modules/${packageName}`];
+    Object.assign(own, {resolved: `file:${old}`, dev: true});
+    lock.lockfileVersion = 2;
+    lock.packages[''] = pkg;
+    lock.dependencies = {[packageName]: {version: own.resolved, integrity: own.integrity, dev: true}, zed: {version: own.version, integrity: own.integrity}};
+  }});
+  const before = JSON.parse(await readFile(path));
+  // The repository root as the package directory, as the public sites have it.
+  await exec('git', ['init', '--quiet'], {cwd: root});
+  f.manifest.consumers = [{id: 'site', directory: 'react-app/ingest/frontend', packageDirectory: '.', tarballDirectory: '.'}];
+  await json(resolve(f.source, 'rollout.json'), f.manifest);
+  const {warnings} = await applyRollout(await planRollout({...f.options, allowDirty: true}), {offline: true});
+  assert.deepEqual(warnings, []);
+  const sha = integrity(await readFile(resolve(root, next)));
+  before.packages[''].devDependencies[packageName] = `file:${next}`;
+  Object.assign(before.packages[`node_modules/${packageName}`], {version: '0.2.0', resolved: `file:${next}`, integrity: sha});
+  Object.assign(before.dependencies[packageName], {version: `file:${next}`, integrity: sha});
+  assert.deepEqual(JSON.parse(await readFile(path)), before);
+  await assert.rejects(readFile(resolve(root, old)), {code: 'ENOENT'});
+});
+
+test('changed metadata goes through npm and warns to check the lockfile with npm 10', async t => {
+  const f = await fixture(t);
+  const source = JSON.parse(await readFile(resolve(f.source, 'package.json')));
+  await json(resolve(f.source, 'package.json'), {...source, engines: {node: '>=18'}, peerDependencies: {react: '^19.0.0'}, peerDependenciesMeta: {react: {optional: true}}});
+  const {warnings} = await applyRollout(await planRollout(f.options), {offline: true});
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0], /^react-app: .*peerDependencies, peerDependenciesMeta, engines differ/);
+  assert.ok(warnings[0].includes('npx -y npm@10.9.2 ci') && warnings[0].endsWith(f.appPackage));
+  const entry = JSON.parse(await readFile(resolve(f.appPackage, 'package-lock.json'))).packages[`node_modules/${packageName}`];
+  assert.equal(entry.version, '0.2.0');
+  assert.deepEqual(entry.engines, {node: '>=18'});
+  assert.deepEqual(entry.peerDependencies, {react: '^19.0.0'});
+});
+
+test('metadata a release drops also goes through npm', async t => {
+  const f = await fixture(t);
+  await crowdLock(f, {edit: lock => {
+    for (const key of Object.keys(lock.packages)) if (key && !key.endsWith(packageName)) delete lock.packages[key];
+    lock.packages[`node_modules/${packageName}`].engines = {node: '>=16'};
+  }});
+  const {warnings} = await applyRollout(await planRollout({...f.options, allowDirty: true}), {offline: true});
+  assert.match(warnings[0], /engines differ/);
+  assert.equal(JSON.parse(await readFile(resolve(f.appPackage, 'package-lock.json'))).packages[`node_modules/${packageName}`].engines, undefined);
+});

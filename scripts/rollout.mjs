@@ -7,6 +7,7 @@ import {pathToFileURL} from 'node:url';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {readRelease, sourceDirectory, writeRelease, obsoleteAssetPaths} from './sync.mjs';
+import {integrityOf, updateLockfile} from './lockfile.mjs';
 
 const execute = promisify(execFile);
 const exists = async path => {try {await lstat(path); return true;} catch (error) {if (error.code === 'ENOENT') return false; throw error;}};
@@ -119,7 +120,9 @@ export async function planRollout(options = {}) {
   return {source, workspace, packageName: pkg.name, version: pkg.version, plans};
 }
 
+// Returns {warnings}: the consumers whose lockfile npm had to resolve again.
 export async function applyRollout(plan, options = {}) {
+  const warnings = [];
   const staging = await mkdtemp(resolve(tmpdir(), 'design-system-release-'));
   const backups = new Map();
   const capture = async path => {if (!backups.has(path)) backups.set(path, await exists(path) ? await readFile(path) : null);};
@@ -130,6 +133,7 @@ export async function applyRollout(plan, options = {}) {
     const packed = JSON.parse(stdout);
     if (packed.length !== 1 || basename(packed[0].filename) !== packed[0].filename || packed[0].version !== plan.version) throw new Error('Unexpected npm pack output.');
     const tarball = await readFile(resolve(staging, packed[0].filename));
+    const manifest = await readJSON(resolve(plan.source, 'package.json'));
 
     // Validate every consumer and capture exact originals before the first write.
     for (const consumer of plan.plans) {
@@ -158,15 +162,24 @@ export async function applyRollout(plan, options = {}) {
         await mkdir(dirname(consumer.tarballPath), {recursive: true});
         await writeFile(consumer.tarballPath, tarball);
         const pkg = structuredClone(consumer.packageJSON);
-        pkg[consumer.dependencySection][plan.packageName] = `file:${relative(consumer.packagePath, consumer.tarballPath).split(sep).join('/')}`;
+        const spec = `file:${relative(consumer.packagePath, consumer.tarballPath).split(sep).join('/')}`;
+        pkg[consumer.dependencySection][plan.packageName] = spec;
         await writeFile(consumer.packageFile, JSON.stringify(pkg, null, 2) + '\n');
-        await run('npm', ['install', '--package-lock-only', '--ignore-scripts', '--no-audit', '--no-fund', ...(options.offline ? ['--offline'] : [])], consumer.packagePath);
+        const edited = updateLockfile(backups.get(consumer.lockFile).toString('utf8'), {
+          name: plan.packageName, manifest, consumer: consumer.packageJSON, section: consumer.dependencySection, spec, integrity: integrityOf(tarball),
+        });
+        if (edited.text !== undefined) await writeFile(consumer.lockFile, edited.text);
+        else {
+          await run('npm', ['install', '--package-lock-only', '--ignore-scripts', '--no-audit', '--no-fund', ...(options.offline ? ['--offline'] : [])], consumer.packagePath);
+          warnings.push(`${consumer.id}: npm rewrote package-lock.json, because ${edited.reasons.join('; ')}. A newer npm can leave a lockfile that npm 10 rejects, so check it before committing: run \`npx -y npm@10.9.2 ci\` in ${consumer.packagePath}`);
+        }
         const lock = await readJSON(consumer.lockFile);
         if (lock.packages?.[`node_modules/${plan.packageName}`]?.version !== plan.version) throw new Error(`${consumer.id}: npm did not lock the requested release.`);
         for (const item of consumer.references) await writeFile(item.path, item.original.replaceAll(basename(consumer.oldTarball), basename(consumer.tarballPath)));
         if (consumer.oldTarball !== consumer.tarballPath) await rm(consumer.oldTarball);
       }
     }
+    return {warnings};
   } catch (error) {
     const failures = [];
     for (const [path, original] of backups) {
@@ -190,7 +203,7 @@ Without --apply, inspect all selected checkouts and print the update plan only.
   --only NAME,NAME   Select consumer identifiers from rollout.json.
   --apply            Build/pack once; sync assets and update dependencies/locks.
   --allow-dirty      Explicitly allow existing consumer working-tree changes.
-  --offline          Require cached npm metadata when updating lockfiles.
+  --offline          Require cached npm metadata when npm resolves a lockfile.
   --manifest PATH    Use a different rollout manifest.
 No commits, pushes, PRs, merges, or deployments are performed.\n`;
 
@@ -205,9 +218,10 @@ export async function main(args = process.argv.slice(2)) {
     if (consumer.packagePath) console.log(`    package and lock: ${consumer.packageDirectory}; tarball: ${relative(consumer.root, consumer.tarballPath)}`);
   }
   if (!options.apply) {console.log('No files changed. Add --apply to prepare these upgrades.'); return;}
-  await applyRollout(plan, options);
+  const {warnings} = await applyRollout(plan, options);
   console.log('Consumer updates prepared. Dependencies in node_modules and deployed apps are unchanged.');
   for (const consumer of plan.plans) console.log(`  ${consumer.id}: review git diff; ${consumer.validation || 'run its normal build and checks before opening a PR.'}`);
+  for (const warning of warnings) console.warn(`WARNING ${warning}`);
   console.log('Commit each complete update (including tarball/deletions), open its PR, and deploy through its normal release process.');
 }
 
